@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "strict": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "paths": {
+      "@api/*": ["./api/*"],
+      "@config/*": ["./config/*"],
+      "@pages/*": ["./pages/*"],
+      "@lib/*": ["./utils/lib/*"],
+      "@utils/*": ["./utils/*"],
+      "@dataStatic/*": ["./data/static/*"],
+      "@dataFactory/*": ["./data/factories/*"],
+      "@dataMessage/*": ["./data/message/*"],
+      "@dataMock/*": ["./data/mocks/*"]
+    }
+  },
+  "include": [
+    "./api/**/*.ts",
+    "./config/**/*.ts",
+    "./data/**/*.ts",
+    "./pages/**/*.ts",
+    "./utils/**/*.ts",
+    "./tests/**/*.ts",
+    "./playwright.config.ts"
+  ]
+}
