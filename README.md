@@ -7,6 +7,13 @@ API oraz działanie frontendu na zamockowanych danych.
 **Narzędzia:** Playwright · TypeScript (strict) · Page Object Model · fixtures · faker ·
 Allure 3 · ESLint · Prettier · husky + lint-staged · GitHub Actions
 
+[![Testy](https://github.com/DawidKNS/Fundrbird/actions/workflows/tests.yml/badge.svg)](https://github.com/DawidKNS/Fundrbird/actions/workflows/tests.yml)
+
+**📊 Raporty z ostatniego przebiegu na `main`:**
+[strona z raportami](https://dawidkns.github.io/Fundrbird/) ·
+[Allure](https://dawidkns.github.io/Fundrbird/allure/) ·
+[Playwright](https://dawidkns.github.io/Fundrbird/playwright/)
+
 ---
 
 ## Szybki start
@@ -24,12 +31,15 @@ Nie musisz ręcznie uruchamiać aplikacji. Nie musisz też tworzyć pliku `.env`
 domyślne wystarczą. Playwright sam uruchamia aplikację przed testami. Jeśli aplikacja już
 działa na `localhost:3000`, Playwright użyje tej instancji.
 
-Raporty:
+Raporty lokalne:
 
 ```bash
 npm run report          # raport HTML Playwrighta
 npm run allure:report   # raport Allure (nie wymaga Javy)
 ```
+
+Raporty z CI są publikowane na [GitHub Pages](https://dawidkns.github.io/Fundrbird/).
+Nie trzeba niczego uruchamiać, żeby je zobaczyć.
 
 ## Komendy
 
@@ -203,6 +213,9 @@ TEST_ENV=remote BASE_URL=http://localhost:3000 npm test
 - **ESLint** z regułami dla TypeScript i Playwrighta. Reguły blokują m.in. `test.only`,
   `waitForTimeout`, brak `await` i `force: true`. Zakaz instrukcji warunkowych dotyczy
   tylko testów, a nie Page Objectów.
+- **JSDoc** jest wymagany w warstwach wspólnych: Page Objectach, klientach API, mockach
+  i helperach. Pilnuje tego reguła ESLint `jsdoc/require-jsdoc`. Opis metody podpowiada
+  się w IDE. Testy nie potrzebują JSDoc, bo opisuje je tytuł.
 - **Prettier** formatuje kod. **husky** i **lint-staged** przed każdym commitem formatują
   i sprawdzają zmienione pliki.
 - **GitHub Actions** (`.github/workflows/tests.yml`) najpierw sprawdza jakość kodu
