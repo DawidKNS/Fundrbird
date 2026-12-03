@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Raporty testów Rolnopol</title>
+    <style>
+      :root {
+        --bg: #f6f7f5;
+        --card: #ffffff;
+        --text: #1d2b1f;
+        --muted: #5b6b5e;
+        --accent: #2f7d4a;
+        --border: #dfe5df;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141a15;
+          --card: #1d251f;
+          --text: #e7efe8;
+          --muted: #a3b3a6;
+          --accent: #6fcf8f;
+          --border: #2c372e;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 48px 16px;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.6rem;
+      }
+      p {
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      a.card {
+        display: block;
+        margin-top: 16px;
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--text);
+        text-decoration: none;
+      }
+      a.card:hover {
+        border-color: var(--accent);
+      }
+      a.card strong {
+        color: var(--accent);
+      }
+      footer {
+        margin-top: 32px;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Raporty testów Rolnopol</h1>
+      <p>Wyniki ostatniego przebiegu testów na gałęzi <code>main</code>.</p>
+
+      <a class="card" href="allure/">
+        <strong>Raport Allure →</strong>
+        <p>Kroki testów, tagi, znane błędy i historia wyników z poprzednich przebiegów.</p>
+      </a>
+
+      <a class="card" href="playwright/">
+        <strong>Raport Playwright →</strong>
+        <p>Szczegóły każdego testu. Przy błędzie: zrzut ekranu, wideo i trace.</p>
+      </a>
+
+      <footer>Przebieg: <a href="__RUN_URL__">__RUN_ID__</a> · commit <code>__SHA__</code></footer>
+    </main>
+  </body>
+</html>
