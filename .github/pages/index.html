@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Raporty testów Rolnopol</title>
+    <title>Rolnopol test reports</title>
     <style>
       :root {
         --bg: #f6f7f5;
@@ -71,20 +71,20 @@
   </head>
   <body>
     <main>
-      <h1>Raporty testów Rolnopol</h1>
-      <p>Wyniki ostatniego przebiegu testów na gałęzi <code>main</code>.</p>
+      <h1>Rolnopol test reports</h1>
+      <p>Results of the latest test run on the <code>main</code> branch.</p>
 
       <a class="card" href="allure/">
-        <strong>Raport Allure →</strong>
-        <p>Kroki testów, tagi, znane błędy i historia wyników z poprzednich przebiegów.</p>
+        <strong>Allure report →</strong>
+        <p>Test steps, tags, known bugs and result history from previous runs.</p>
       </a>
 
       <a class="card" href="playwright/">
-        <strong>Raport Playwright →</strong>
-        <p>Szczegóły każdego testu. Przy błędzie: zrzut ekranu, wideo i trace.</p>
+        <strong>Playwright report →</strong>
+        <p>Details of every test. On failure: screenshot, video and trace.</p>
       </a>
 
-      <footer>Przebieg: <a href="__RUN_URL__">__RUN_ID__</a> · commit <code>__SHA__</code></footer>
+      <footer>Run: <a href="__RUN_URL__">__RUN_ID__</a> · commit <code>__SHA__</code></footer>
     </main>
   </body>
 </html>

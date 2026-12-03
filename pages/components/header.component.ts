@@ -1,17 +1,17 @@
 import { test, type Locator, type Page } from "@playwright/test";
 
 interface Buttons {
-  /** Hamburger – widoczny tylko na wąskich ekranach. */
+  /** Hamburger – visible only on narrow screens. */
   mobileMenuToggle: Locator;
   logout: Locator;
 }
 
 /**
- * Nawigacja aplikacji (wstrzykiwana dynamicznie na każdej stronie).
+ * Application navigation (injected dynamically on every page).
  *
- * Wylogowanie robimy z nawigacji, a nie przyciskiem w nagłówku profilu: na stronie
- * profilu dwa przyciski mają ten sam id="logout-btn", a skrypty podpinają obsługę
- * przez getElementById – przycisk profilu bywa martwy (patrz README → Znalezione błędy).
+ * We log out from the navigation, not with the button in the profile header: on the
+ * profile page two buttons share id="logout-btn" and the scripts bind handlers with
+ * getElementById – the profile button is sometimes dead (see the found bugs section in README).
  */
 export class HeaderComponent {
   readonly buttons: Buttons;
@@ -24,8 +24,9 @@ export class HeaderComponent {
     };
   }
 
+  /** Logs out from the navigation menu. On a narrow screen opens the menu (hamburger) first. */
   async logout(): Promise<void> {
-    await test.step("Wyloguj z menu nawigacji", async () => {
+    await test.step("Log out from the navigation menu", async () => {
       if (await this.buttons.mobileMenuToggle.isVisible()) {
         await this.buttons.mobileMenuToggle.click();
       }

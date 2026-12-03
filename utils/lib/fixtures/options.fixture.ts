@@ -6,9 +6,9 @@ export interface TestOptions {
 }
 
 /**
- * Opcja `appConfig` – rozwiązana konfiguracja środowiska (config/app-test-config.ts).
- * Dostępna w testach i fixture'ach: async ({ appConfig }) => ...
- * Jako opcja może być nadpisana per projekt w playwright.config.ts → use.
+ * The `appConfig` option – resolved environment configuration (config/app-test-config.ts).
+ * Available in tests and fixtures: async ({ appConfig }) => ...
+ * As an option it can be overridden per project in playwright.config.ts → use.
  */
 export const test = base.extend<TestOptions>({
   appConfig: [AppTestConfig, { option: true }],

@@ -5,7 +5,7 @@ import type { TestOptions } from "./utils/lib/fixtures/options.fixture";
 
 const { baseURL, isCI } = AppTestConfig;
 
-/** Testy przeglądarkowe: E2E na prawdziwym backendzie + integracja frontendu na mockach. */
+/** Browser tests: E2E against the real backend + frontend integration on mocks. */
 const BROWSER_TESTS = ["ui/**/*.test.ts", "ui-mocked/**/*.test.ts"];
 
 const allureReporter: ReporterDescription = [
@@ -15,7 +15,7 @@ const allureReporter: ReporterDescription = [
     detail: true,
     suiteTitle: true,
     environmentInfo: {
-      Środowisko: AppTestConfig.name,
+      Environment: AppTestConfig.name,
       "Base URL": baseURL,
       Node: process.version,
     },
@@ -32,14 +32,14 @@ export default defineConfig<TestOptions>({
   expect: { timeout: 10_000 },
   globalSetup: "./utils/global-setup.ts",
 
-  // CI: raport "blob" z każdego sharda jest scalany w jeden raport HTML (patrz .github/workflows).
+  // CI: the "blob" report of each shard is merged into a single HTML report (see .github/workflows).
   reporter: isCI
     ? [["github"], ["blob"], allureReporter]
     : [["list"], ["html", { open: "never" }], allureReporter],
 
   use: {
     baseURL,
-    // Frontend formatuje liczby i daty wg locale przeglądarki – ustalamy je jawnie.
+    // The frontend formats numbers and dates by browser locale – set it explicitly.
     locale: "pl-PL",
     timezoneId: "Europe/Warsaw",
     actionTimeout: 10_000,
@@ -49,7 +49,7 @@ export default defineConfig<TestOptions>({
     screenshot: "only-on-failure",
   },
 
-  // Lokalnie Playwright sam uruchamia aplikację (lub używa już działającej).
+  // Locally Playwright starts the application itself (or reuses a running one).
   webServer: AppTestConfig.startLocalApp
     ? {
         command: "node scripts/start-app.mjs --log-file",
@@ -61,10 +61,10 @@ export default defineConfig<TestOptions>({
       }
     : undefined,
 
-  // "isolated" to teardown wszystkich projektów: testy destrukcyjne (np. usuwanie kont)
-  // startują dopiero po zakończeniu pozostałych, żeby nie zaburzyć danych testów
-  // biegnących równolegle. Teardown (w przeciwieństwie do dependencies) nie wyłącza
-  // filtrów CLI (--grep, --project) dla głównych projektów.
+  // "isolated" is the teardown of all projects: destructive tests (e.g. account deletion)
+  // start only after the others finish, so they cannot corrupt data of tests running
+  // in parallel. Unlike dependencies, teardown does not disable CLI filters
+  // (--grep, --project) for the main projects.
   projects: [
     { name: "api", testMatch: "api/**/*.test.ts", teardown: "isolated" },
     {

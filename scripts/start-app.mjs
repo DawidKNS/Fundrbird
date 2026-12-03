@@ -1,11 +1,11 @@
 /**
- * Uruchamia lokalną kopię aplikacji (.rolnopol/) w trybie testowym.
- * Używany przez webServer w playwright.config.ts, można też ręcznie: npm run app:start
+ * Starts the local copy of the application (.rolnopol/) in test mode.
+ * Used by webServer in playwright.config.ts; can also be run manually: npm run app:start
  *
- * NODE_ENV=test to wbudowany w Rolnopol tryb dla automatyzacji:
- *  - przywraca bazę JSON do stanu bazowego przy starcie (powtarzalne dane),
- *  - wyłącza rate limiting (testy równoległe nie dostają 429),
- *  - zapisuje dane natychmiast (bez opóźnień zapisu).
+ * NODE_ENV=test is Rolnopol's built-in mode for test automation:
+ *  - restores the JSON database to its base state on startup (repeatable data),
+ *  - disables rate limiting (parallel tests do not get 429),
+ *  - writes data immediately (no write debounce).
  */
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, openSync } from "node:fs";
@@ -16,21 +16,21 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const APP_DIR = path.join(ROOT, ".rolnopol");
 
 if (!existsSync(path.join(APP_DIR, "node_modules"))) {
-  console.error("Brak aplikacji w .rolnopol/ – uruchom najpierw: npm run app:install");
+  console.error("Application not found in .rolnopol/ – run first: npm run app:install");
   process.exit(1);
 }
 
 const port = process.env.PORT || new URL(process.env.BASE_URL || "http://localhost:3000").port;
 
-// --log-file: logi aplikacji trafiają do logs/rolnopol.log zamiast do konsoli testów
-// (aplikacja loguje oczekiwane błędy, np. odrzucone logowania, co zaśmieca wynik testów).
+// --log-file: application logs go to logs/rolnopol.log instead of the test console
+// (the app logs expected errors, e.g. rejected logins, which clutters test output).
 const logToFile = process.argv.includes("--log-file");
 const logFile = path.join(ROOT, "logs", "rolnopol.log");
 let output = "inherit";
 if (logToFile) {
   mkdirSync(path.dirname(logFile), { recursive: true });
   output = openSync(logFile, "w");
-  console.log(`Logi aplikacji: ${path.relative(ROOT, logFile)}`);
+  console.log(`Application logs: ${path.relative(ROOT, logFile)}`);
 }
 
 const app = spawn(process.execPath, ["api/index.js"], {

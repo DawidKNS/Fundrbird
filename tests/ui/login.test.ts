@@ -2,9 +2,9 @@ import { test, expect } from "@lib/base-tests";
 import { TAGS, tagSet } from "@dataStatic/test-tags";
 import { AuthMessage } from "@dataMessage/login-page";
 
-test.describe("Logowanie i sesja", () => {
+test.describe("Login and session", () => {
   test(
-    "błędne hasło: komunikat błędu i brak utworzonej sesji",
+    "wrong password: error message and no session created",
     { tag: tagSet(TAGS.UI, TAGS.REGRESSION) },
     async ({ loginPage, registeredUser, context }) => {
       await loginPage.navigateTo();
@@ -19,7 +19,7 @@ test.describe("Logowanie i sesja", () => {
   );
 
   test(
-    "wylogowanie kończy sesję – profil nie jest już dostępny",
+    "logout ends the session – the profile is no longer accessible",
     { tag: tagSet(TAGS.UI, TAGS.E2E, TAGS.CRITICAL) },
     async ({ authenticatedUser, profilePage, loginPage }) => {
       await profilePage.navigateTo();

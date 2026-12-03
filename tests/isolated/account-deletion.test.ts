@@ -5,21 +5,21 @@ import { createIncome } from "@dataFactory/transaction-factory";
 import { expectSuccess } from "@utils/helpers/api-assertions.helper";
 
 /**
- * Test destrukcyjny (usuwa konto) – biegnie w projekcie "isolated", PO wszystkich
- * pozostałych testach (playwright.config.ts → dependencies). Gdyby biegł równolegle,
- * użytkownik zarejestrowany przez inny test mógłby przejąć dane usuniętego konta.
+ * Destructive test (deletes an account) – runs in the "isolated" project, AFTER all
+ * other tests (playwright.config.ts → teardown). If it ran in parallel, a user
+ * registered by another test could take over the deleted account's data.
  */
-test.describe("Usunięcie konta – izolacja danych między użytkownikami", () => {
+test.describe("Account deletion – data isolation between users", () => {
   test(
-    "nowy użytkownik nie przejmuje danych finansowych usuniętego konta",
+    "new user does not take over financial data of a deleted account",
     {
       tag: tagSet(TAGS.API, TAGS.CRITICAL, TAGS.KNOWN_BUG),
       annotation: {
         type: "known-bug",
         description:
-          "Nowe konto dostaje id = max(id) + 1, a usunięcie konta nie usuwa jego danych " +
-          "finansowych. Po usunięciu ostatnio zarejestrowanego użytkownika kolejny dostaje " +
-          "jego id i widzi cudze saldo oraz historię transakcji (wyciek danych).",
+          "A new account gets id = max(id) + 1 and deleting an account does not delete its " +
+          "financial data. After the most recently registered user is deleted, the next user " +
+          "gets the same id and sees someone else's balance and transaction history (data leak).",
       },
     },
     async ({ authApi, usersApi, financialApi }) => {

@@ -13,9 +13,9 @@ interface Buttons {
 
 /**
  * LoginPage – /login.html.
- *  - lokatory w grupach elements / buttons (data-testid z aplikacji),
- *  - metody opisują intencję użytkownika, a nie pojedyncze kliknięcia,
- *  - asercje dotyczące strony jako metody expect*().
+ *  - locators grouped in elements / buttons (data-testid from the app),
+ *  - methods describe user intent, not single clicks,
+ *  - page assertions as expect*() methods.
  */
 export class LoginPage extends BasePage {
   readonly path = "/login.html";
@@ -33,8 +33,13 @@ export class LoginPage extends BasePage {
     };
   }
 
+  /**
+   * Fills in the form and clicks "Login". Does not check the result – assertions live in the test.
+   *
+   * @param credentials Email and password.
+   */
   async login({ email, password }: Credentials): Promise<void> {
-    await test.step(`Zaloguj jako ${email}`, async () => {
+    await test.step(`Log in as ${email}`, async () => {
       await this.elements.emailInput.fill(email);
       await this.elements.passwordInput.fill(password);
       await this.buttons.loginButton.click();

@@ -4,15 +4,15 @@ import { test as testDataTest } from "@lib/fixtures/test-data.fixture";
 import { test as mocksTest } from "@lib/fixtures/mocks.fixture";
 
 /**
- * Jedyny punkt importu w testach:
+ * The only import point in tests:
  *   import { test, expect } from "@lib/base-tests";
  *
- * Hierarchia fixture'ów:
- *   options (appConfig) → api (klienci API) → test-data (użytkownicy, sprzątanie)
- *   options (appConfig) → mocks (mocki API)
- *   page-objects (strony)
+ * Fixture hierarchy:
+ *   options (appConfig) → api (API clients) → test-data (users)
+ *   options (appConfig) → mocks (API mocks)
+ *   page-objects (pages)
  *
- * Nowa grupa fixture'ów = nowy plik w utils/lib/fixtures + wpis w mergeTests.
+ * New fixture group = a new file in utils/lib/fixtures + an entry in mergeTests.
  */
 export const test = mergeTests(pageObjectsTest, testDataTest, mocksTest);
 export { expect } from "@playwright/test";

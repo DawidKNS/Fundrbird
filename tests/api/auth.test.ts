@@ -5,9 +5,9 @@ import { createUser } from "@dataFactory/user-factory";
 import { expectFailure, expectSuccess } from "@utils/helpers/api-assertions.helper";
 import type { AuthData, UserProfile } from "@api/models/user.model";
 
-test.describe("Auth API – rejestracja, logowanie i dostęp do zasobów chronionych", () => {
+test.describe("Auth API – registration, login and access to protected resources", () => {
   test(
-    "token z rejestracji daje dostęp do profilu nowego użytkownika",
+    "registration token gives access to the new user's profile",
     { tag: tagSet(TAGS.API, TAGS.SMOKE, TAGS.CRITICAL) },
     async ({ authApi, usersApi }) => {
       const user = createUser();
@@ -31,7 +31,7 @@ test.describe("Auth API – rejestracja, logowanie i dostęp do zasobów chronio
   );
 
   test(
-    "zarejestrowany użytkownik loguje się i otrzymuje nowy token",
+    "registered user logs in and receives a new token",
     { tag: tagSet(TAGS.API, TAGS.CRITICAL) },
     async ({ authApi, registeredUser }) => {
       const login = await expectSuccess<AuthData>(await authApi.login(registeredUser.user), 200);
@@ -43,7 +43,7 @@ test.describe("Auth API – rejestracja, logowanie i dostęp do zasobów chronio
   );
 
   test(
-    "logowanie z błędnym hasłem jest odrzucane (401)",
+    "login with a wrong password is rejected (401)",
     { tag: tagSet(TAGS.API, TAGS.REGRESSION) },
     async ({ authApi, registeredUser }) => {
       const response = await authApi.login({
@@ -56,7 +56,7 @@ test.describe("Auth API – rejestracja, logowanie i dostęp do zasobów chronio
   );
 
   test(
-    "nie można założyć dwóch kont na ten sam email (409)",
+    "two accounts cannot be registered with the same email (409)",
     { tag: tagSet(TAGS.API, TAGS.REGRESSION) },
     async ({ authApi, registeredUser }) => {
       const duplicate = createUser({ email: registeredUser.user.email });
@@ -66,7 +66,7 @@ test.describe("Auth API – rejestracja, logowanie i dostęp do zasobów chronio
   );
 
   test(
-    "zasób chroniony bez tokenu zwraca 401",
+    "protected resource without a token returns 401",
     { tag: tagSet(TAGS.API, TAGS.REGRESSION) },
     async ({ usersApi }) => {
       await expectFailure(await usersApi.getProfile(), 401, AuthMessage.accessTokenRequired);

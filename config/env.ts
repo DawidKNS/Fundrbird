@@ -2,15 +2,20 @@ import path from "node:path";
 import dotenv from "dotenv";
 
 /**
- * Ładuje opcjonalny plik .env do process.env.
- * Importowany raz, na początku playwright.config.ts – wcześniej niż cokolwiek, co czyta zmienne.
+ * Loads the optional .env file into process.env.
+ * Imported once, at the top of playwright.config.ts – before anything reads variables.
  *
- * Plik .env NIE jest wymagany: wszystkie zmienne mają rozsądne wartości domyślne
- * (patrz config/app-test-config.ts), a .env służy tylko do nadpisania ich lokalnie.
+ * The .env file is NOT required: every variable has a sensible default
+ * (see config/app-test-config.ts); .env only overrides them locally.
  */
 dotenv.config({ path: path.resolve(__dirname, "../.env"), quiet: true });
 
-/** Odczyt zmiennej środowiskowej: pusty string traktujemy jak brak wartości. */
+/**
+ * Reads an environment variable; an empty string is treated as "not set".
+ *
+ * @param name Variable name.
+ * @returns Trimmed value, or undefined when missing or empty.
+ */
 export const readEnv = (name: string): string | undefined => {
   const value = process.env[name]?.trim();
   return value ? value : undefined;

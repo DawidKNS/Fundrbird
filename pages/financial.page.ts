@@ -27,8 +27,8 @@ type HistoryEntry = Pick<
 >;
 
 /**
- * FinancialPage – /financial.html: saldo, podsumowanie, formularz i historia transakcji.
- * Lokatory po id – strona nie ma data-testid (patrz TransactionFormComponent).
+ * FinancialPage – /financial.html: balance, summary, form and transaction history.
+ * Locators by id – the page has no data-testid (see TransactionFormComponent).
  */
 export class FinancialPage extends BasePage {
   readonly path = "/financial.html";
@@ -50,6 +50,12 @@ export class FinancialPage extends BasePage {
     this.transactionForm = new TransactionFormComponent(page);
   }
 
+  /**
+   * Asserts the balance and summary tiles (income, expenses, transaction count, net result).
+   * Amounts are compared in Polish format, exactly as the page displays them.
+   *
+   * @param summary Expected numeric values; the net result is computed from income and expenses.
+   */
   async expectSummary(summary: FinancialSummary): Promise<void> {
     await expect(this.elements.balance).toHaveText(formatRol(summary.balance));
     await expect(this.elements.totalIncome).toHaveText(formatAmount(summary.totalIncome));
@@ -60,13 +66,23 @@ export class FinancialPage extends BasePage {
     );
   }
 
+  /**
+   * Asserts whether the net result is marked as a loss (CSS class `negative`).
+   *
+   * @param isLoss `true` – loss marker expected, `false` – no marker expected.
+   */
   async expectNetIncomeMarkedAsLoss(isLoss: boolean): Promise<void> {
     const negative = /\bnegative\b/;
     if (isLoss) await expect(this.elements.netIncome).toHaveClass(negative);
     else await expect(this.elements.netIncome).not.toHaveClass(negative);
   }
 
-  /** Wiersz historii: Data | Typ | Kategoria | Opis | Kwota (+/-) | Saldo po operacji. */
+  /**
+   * Asserts that the history contains exactly one row with the given transaction.
+   * Columns: Date | Type | Category | Description | Amount (+/-) | Balance after.
+   *
+   * @param entry Expected transaction; the row is looked up by description.
+   */
   async expectTransactionInHistory(entry: HistoryEntry): Promise<void> {
     const row = this.elements.transactionRows.filter({ hasText: entry.description });
     const sign = entry.type === "income" ? "+" : "-";
@@ -82,10 +98,20 @@ export class FinancialPage extends BasePage {
     ]);
   }
 
+  /**
+   * Asserts the number of rows in the transaction history.
+   *
+   * @param count Expected number of rows.
+   */
   async expectTransactionCountInHistory(count: number): Promise<void> {
     await expect(this.elements.transactionRows).toHaveCount(count);
   }
 
+  /**
+   * Asserts that the history shows a message instead of a table (e.g. empty state or API error).
+   *
+   * @param message Expected message text.
+   */
   async expectHistoryMessage(message: string): Promise<void> {
     await expect(this.elements.transactionsContainer).toHaveText(message);
     await expect(this.elements.transactionRows).toHaveCount(0);

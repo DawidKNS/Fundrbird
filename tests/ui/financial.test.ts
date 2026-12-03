@@ -3,9 +3,9 @@ import { TAGS, tagSet } from "@dataStatic/test-tags";
 import { FinancialMessage } from "@dataMessage/financial-page";
 import { createExpense, createIncome } from "@dataFactory/transaction-factory";
 
-test.describe("Finanse gospodarstwa", () => {
+test.describe("Farm finances", () => {
   test(
-    "rolnik rejestruje przychód – saldo, podsumowanie i historia są aktualizowane",
+    "farmer records income – balance, summary and history are updated",
     { tag: tagSet(TAGS.UI, TAGS.E2E, TAGS.CRITICAL) },
     async ({ authenticatedUser, financialPage, financialApi }) => {
       const income = createIncome({ amount: 2450.5 });
@@ -24,17 +24,17 @@ test.describe("Finanse gospodarstwa", () => {
       });
       await financialPage.expectTransactionInHistory({ ...income, balanceAfter: 2450.5 });
 
-      // UI pokazuje to, co faktycznie zapisał backend.
+      // The UI shows what the backend actually saved.
       const account = await financialApi.fetchAccount(authenticatedUser.token);
       expect(account.balance).toBe(2450.5);
     },
   );
 
   test(
-    "historia pokazuje operacje przygotowane przez API wraz z saldem po każdej z nich",
+    "history shows operations prepared via the API with the balance after each one",
     { tag: tagSet(TAGS.UI, TAGS.E2E, TAGS.REGRESSION) },
     async ({ authenticatedUser: { token }, financialPage, financialApi }) => {
-      // Arrange przez API – szybko i bez zależności od formularza testowanego wyżej.
+      // Arrange via the API – fast and independent of the form tested above.
       const income = await financialApi.createTransaction(token, createIncome({ amount: 1000 }));
       const expense = await financialApi.createTransaction(token, createExpense({ amount: 250 }));
 

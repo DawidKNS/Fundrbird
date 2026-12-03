@@ -10,17 +10,17 @@ interface Elements {
 }
 
 interface Buttons {
-  /** Nagłówek zwijanej sekcji (role="button", aria-expanded). */
+  /** Header of the collapsible section (role="button", aria-expanded). */
   toggleSection: Locator;
   submit: Locator;
 }
 
 /**
- * Formularz "Add New Transaction" na stronie finansów.
+ * "Add New Transaction" form on the financial page.
  *
- * Strona nie ma data-testid ani powiązanych etykiet (label[for]) dla tych pól,
- * dlatego lokatory opierają się na stabilnych id elementów (kontrolowanych przez
- * deweloperów, niezależnych od wyglądu i tekstów), a tam, gdzie się da – na rolach.
+ * The page has no data-testid and no associated labels (label[for]) for these fields,
+ * so locators rely on stable element ids (owned by developers, independent of styling
+ * and copy) and on roles wherever possible.
  */
 export class TransactionFormComponent {
   readonly elements: Elements;
@@ -42,8 +42,14 @@ export class TransactionFormComponent {
     };
   }
 
+  /**
+   * Fills in and submits the transaction form. Expands the collapsed form section itself.
+   * Card fields are filled only when the transaction contains them (income).
+   *
+   * @param transaction Transaction data (e.g. from `createIncome()`).
+   */
   async addTransaction(transaction: NewTransaction): Promise<void> {
-    await test.step(`UI: dodaj transakcję ${transaction.type} ${transaction.amount} ROL`, async () => {
+    await test.step(`UI: add ${transaction.type} transaction ${transaction.amount} ROL`, async () => {
       await this.expand();
       await this.selectType(transaction.type);
       await this.elements.amountInput.fill(String(transaction.amount));
@@ -62,7 +68,7 @@ export class TransactionFormComponent {
   }
 
   private async selectType(type: NewTransaction["type"]): Promise<void> {
-    // Typ wybiera się kafelkiem (div[data-type]), a nie natywnym polem formularza.
+    // The type is chosen with a tile (div[data-type]), not a native form field.
     await this.form.locator(`.type-option[data-type="${type}"]`).click();
   }
 }

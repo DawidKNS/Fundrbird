@@ -1,8 +1,8 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
- * Powiadomienia (toasty) – współdzielone przez wszystkie strony aplikacji.
- * Każde powiadomienie ma role="alert" i klasę z typem: success | error | info.
+ * Notifications (toasts) – shared by all application pages.
+ * Every notification has role="alert" and a class with its type: success | error | info.
  */
 export class NotificationComponent {
   readonly alerts: Locator;
@@ -11,10 +11,20 @@ export class NotificationComponent {
     this.alerts = page.getByRole("alert");
   }
 
+  /**
+   * Asserts that a success notification with the given text is visible.
+   *
+   * @param message Notification text (a fragment is enough).
+   */
   async expectSuccess(message: string): Promise<void> {
     await this.expectNotification("success", message);
   }
 
+  /**
+   * Asserts that an error notification with the given text is visible.
+   *
+   * @param message Notification text (a fragment is enough).
+   */
   async expectError(message: string): Promise<void> {
     await this.expectNotification("error", message);
   }

@@ -4,9 +4,9 @@ import { FinancialMessage } from "@dataMessage/financial-page";
 import { createExpense, createIncome } from "@dataFactory/transaction-factory";
 import { expectFailure } from "@utils/helpers/api-assertions.helper";
 
-test.describe("Financial API – saldo i reguły transakcji", () => {
+test.describe("Financial API – balance and transaction rules", () => {
   test(
-    "przychód zwiększa, a wydatek zmniejsza saldo; statystyki sumują operacje",
+    "income increases and expense decreases the balance; statistics sum up operations",
     { tag: tagSet(TAGS.API, TAGS.CRITICAL) },
     async ({ financialApi, registeredUser: { token } }) => {
       const income = createIncome({ amount: 1500 });
@@ -38,7 +38,7 @@ test.describe("Financial API – saldo i reguły transakcji", () => {
   );
 
   test(
-    "wydatek większy niż saldo jest odrzucany, a saldo pozostaje bez zmian",
+    "expense larger than the balance is rejected and the balance stays unchanged",
     { tag: tagSet(TAGS.API, TAGS.CRITICAL) },
     async ({ financialApi, registeredUser: { token } }) => {
       await financialApi.createTransaction(token, createIncome({ amount: 100 }));
@@ -52,7 +52,7 @@ test.describe("Financial API – saldo i reguły transakcji", () => {
   );
 
   test(
-    "przychód bez danych karty jest odrzucany",
+    "income without card details is rejected",
     { tag: tagSet(TAGS.API, TAGS.REGRESSION) },
     async ({ financialApi, registeredUser: { token } }) => {
       const incomeWithoutCard = createIncome({ cardNumber: undefined, cvv: undefined });

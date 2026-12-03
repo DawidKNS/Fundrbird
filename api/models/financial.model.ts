@@ -3,7 +3,7 @@ export type TransactionType = "income" | "expense";
 export type TransactionCategory =
   "general" | "equipment" | "livestock" | "crops" | "maintenance" | "transfer" | "system";
 
-/** Dane karty – wymagane przez API dla przychodu (income). */
+/** Card details – required by the API for income transactions. */
 export interface PaymentCard {
   cardNumber: string;
   cvv: string;

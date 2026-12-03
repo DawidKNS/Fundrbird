@@ -1,10 +1,10 @@
 /**
- * Tagi testów – filtrowanie: npx playwright test --grep @smoke
+ * Test tags – filter with: npx playwright test --grep @smoke
  *
- *  - warstwa:   @api, @ui, @mocked (UI na zamockowanym API)
- *  - zakres:    @e2e (pełna ścieżka użytkownika)
- *  - priorytet: @smoke (szybka weryfikacja), @critical (ścieżki biznesowo krytyczne)
- *  - inne:      @regression, @known-bug (test dokumentuje znany błąd aplikacji)
+ *  - layer:    @api, @ui, @mocked (UI on a mocked API)
+ *  - scope:    @e2e (full user journey)
+ *  - priority: @smoke (quick check), @critical (business-critical paths)
+ *  - other:    @regression, @known-bug (the test documents a known application bug)
  */
 export const TAGS = {
   API: "@api",

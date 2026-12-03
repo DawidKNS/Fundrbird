@@ -2,12 +2,15 @@ import { faker } from "@faker-js/faker";
 import type { NewUser } from "@api/models/user.model";
 
 /**
- * Unikalny użytkownik na każde wywołanie → testy nie dzielą danych
- * i mogą bezpiecznie biec równolegle.
+ * Creates a unique user on every call → tests do not share data
+ * and can safely run in parallel.
  *
- * Reguły aplikacji:
- *  - displayedName: 3–20 znaków, litery/cyfry/spacje/-/_,
- *  - hasło: spełnia też politykę "silnego hasła" (wielka, mała litera, cyfra, znak specjalny).
+ * Application rules:
+ *  - displayedName: 3–20 characters, letters/digits/spaces/-/_,
+ *  - password: also meets the "strong password" policy (upper, lower, digit, special char).
+ *
+ * @param overrides Fields to set explicitly (e.g. an existing email).
+ * @returns Registration data of a new user.
  */
 export const createUser = (overrides: Partial<NewUser> = {}): NewUser => {
   const firstName = faker.person

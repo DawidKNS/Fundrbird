@@ -7,7 +7,7 @@ interface Elements {
   email: Locator;
 }
 
-/** ProfilePage – /profile.html, strona startowa po zalogowaniu. */
+/** ProfilePage – /profile.html, the landing page after login. */
 export class ProfilePage extends BasePage {
   readonly path = "/profile.html";
   readonly elements: Elements;
@@ -20,6 +20,11 @@ export class ProfilePage extends BasePage {
     };
   }
 
+  /**
+   * Asserts that the profile shows the given user's name and email.
+   *
+   * @param user Expected user data.
+   */
   async expectUserDetails(user: Pick<NewUser, "email" | "displayedName">): Promise<void> {
     await expect(this.elements.displayedName).toHaveText(user.displayedName);
     await expect(this.elements.email).toHaveText(user.email);

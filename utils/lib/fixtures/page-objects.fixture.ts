@@ -5,8 +5,8 @@ import { ProfilePage } from "@pages/profile.page";
 import { FinancialPage } from "@pages/financial.page";
 
 /**
- * Fixture'y Page Objectów – w teście: async ({ loginPage }) => ...
- * Nowa strona = nowy wpis w typie i w extend.
+ * Page Object fixtures – in a test: async ({ loginPage }) => ...
+ * New page = a new entry in the type and in extend.
  */
 type PageObjects = {
   loginPage: LoginPage;

@@ -6,9 +6,9 @@ import type {
 } from "@api/models/financial.model";
 
 /**
- * Buildery odpowiedzi API finansów dla testów na mockach.
- * Typy z api/models pilnują, by mocki nie rozjechały się z kontraktem API:
- * zmiana modelu = błąd kompilacji w mockach.
+ * Builders of financial API responses for mocked tests.
+ * Types from api/models keep mocks in sync with the API contract:
+ * a model change = a compile error in the mocks.
  */
 const NOW = "2026-03-15T10:30:00.000Z";
 
@@ -43,7 +43,7 @@ export const buildTransaction = (overrides: Partial<Transaction> = {}): Transact
   type: "income",
   amount: 100,
   category: "general",
-  description: "Transakcja testowa",
+  description: "Test transaction",
   referenceId: null,
   timestamp: NOW,
   balanceBefore: 0,

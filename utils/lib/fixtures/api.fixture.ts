@@ -6,8 +6,8 @@ import { FieldsApi } from "@api/clients/fields.api";
 import { test as base } from "./options.fixture";
 
 /**
- * Klienci API – nie wymagają przeglądarki. Kontekst HTTP jest tworzony per test
- * i zamykany automatycznie po teście.
+ * API clients – no browser needed. The HTTP context is created per test
+ * and disposed automatically after the test.
  */
 type ApiFixtures = {
   apiClient: ApiClient;

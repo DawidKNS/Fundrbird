@@ -7,11 +7,15 @@ interface SessionCookieData {
 }
 
 /**
- * Loguje kontekst przeglądarki bez przechodzenia przez formularz logowania –
- * ustawia te same ciasteczka, które ustawia frontend po udanym logowaniu.
+ * Signs a browser context in without going through the login form –
+ * sets the same cookies the frontend sets after a successful login.
  *
- * Formularz logowania testujemy osobno (tests/ui/login.test.ts); w pozostałych
- * testach UI logowanie przez API skraca czas i usuwa niepotrzebną zależność.
+ * The login form is tested separately (tests/ui/login.test.ts); in other UI tests
+ * logging in via the API saves time and removes an unnecessary dependency.
+ *
+ * @param context Browser context to sign in.
+ * @param baseURL Application URL the cookies belong to.
+ * @param session Session token and the user data shown in the header.
  */
 export async function signInWithCookies(
   context: BrowserContext,

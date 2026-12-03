@@ -23,7 +23,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
 
-  /* Cały kod (Node) */
+  /* All code (Node) */
   {
     files: ["**/*.{ts,mjs,js}"],
     languageOptions: {
@@ -42,7 +42,7 @@ export default tseslint.config(
     },
   },
 
-  /* Testy, Page Objecty, fixture'y i klienci API – reguły Playwrighta */
+  /* Tests, Page Objects, fixtures and API clients – Playwright rules */
   {
     files: ["tests/**/*.ts", "pages/**/*.ts", "api/**/*.ts", "utils/**/*.ts"],
     ...playwright.configs["flat/recommended"],
@@ -55,9 +55,9 @@ export default tseslint.config(
       "playwright/no-force-option": "error",
       "playwright/no-useless-await": "error",
       "playwright/no-skipped-test": ["warn", { allowConditional: true }],
-      /* Tagi pochodzą ze stałych TAGS – reguła rozumie tylko literały */
+      /* Tags come from TAGS constants – the rule only understands literals */
       "playwright/valid-test-tags": "off",
-      /* Asercje są też w metodach expect*() Page Objectów */
+      /* Assertions also live in expect*() methods of Page Objects */
       "playwright/expect-expect": [
         "error",
         { assertFunctionPatterns: ["^expect", "\\.expect[A-Z]"] },
@@ -65,8 +65,8 @@ export default tseslint.config(
     },
   },
 
-  /* Warstwa abstrakcji (Page Objecty, klienci API, helpery) może mieć logikę warunkową –
-     zakaz warunków dotyczy samych testów, które mają być liniowe i czytelne. */
+  /* The abstraction layer (Page Objects, API clients, helpers) may contain conditional logic –
+     the ban applies to tests only, which should stay linear and readable. */
   {
     files: ["pages/**/*.ts", "api/**/*.ts", "utils/**/*.ts"],
     rules: {
@@ -74,6 +74,28 @@ export default tseslint.config(
     },
   },
 
-  /* Musi być ostatni – wyłącza reguły kolidujące z Prettierem */
+  /* JSDoc is required in shared layers (classes, public methods, exported functions) –
+     every test uses them and the description shows up in the IDE. Tests are described by their title. */
+  {
+    files: ["pages/**/*.ts", "api/**/*.ts", "utils/**/*.ts", "config/**/*.ts"],
+    rules: {
+      "jsdoc/require-jsdoc": [
+        "error",
+        {
+          publicOnly: true,
+          require: {
+            ClassDeclaration: true,
+            MethodDefinition: true,
+            FunctionDeclaration: true,
+            ArrowFunctionExpression: true,
+          },
+          checkConstructors: false,
+          exemptEmptyFunctions: false,
+        },
+      ],
+    },
+  },
+
+  /* Must be last – disables rules that conflict with Prettier */
   eslintConfigPrettier,
 );

@@ -3,7 +3,7 @@ export interface Credentials {
   password: string;
 }
 
-/** Dane rejestracyjne nowego użytkownika. */
+/** Registration data of a new user. */
 export interface NewUser extends Credentials {
   displayedName: string;
 }
@@ -16,7 +16,7 @@ export interface UserProfile {
   lastLogin: string | null;
 }
 
-/** Odpowiedź POST /register oraz POST /login. */
+/** Response of POST /register and POST /login. */
 export interface AuthData {
   user: UserProfile;
   token: string;
@@ -24,7 +24,7 @@ export interface AuthData {
   loginTime: string;
 }
 
-/** Zalogowany użytkownik testowy: dane, którymi się rejestrował + token sesji. */
+/** Logged-in test user: the data used to register + session token. */
 export interface UserSession {
   user: NewUser;
   userId: number;

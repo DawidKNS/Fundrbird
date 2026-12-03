@@ -1,7 +1,7 @@
 /**
- * Wspólna "koperta" odpowiedzi REST API Rolnopol:
- *   sukces → { success: true, timestamp, data, message? }
- *   błąd   → { success: false, timestamp, error }
+ * Common "envelope" of Rolnopol REST API responses:
+ *   success → { success: true, timestamp, data, message? }
+ *   error   → { success: false, timestamp, error }
  */
 export interface ApiSuccess<T> {
   success: true;

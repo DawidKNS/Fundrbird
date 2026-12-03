@@ -2,21 +2,21 @@ import { test } from "@lib/base-tests";
 import { TAGS, tagSet } from "@dataStatic/test-tags";
 import { createUser } from "@dataFactory/user-factory";
 
-test.describe("Rejestracja", () => {
+test.describe("Registration", () => {
   test(
-    "nowy użytkownik zakłada konto, loguje się i widzi swój profil",
+    "new user creates an account, logs in and sees their profile",
     {
       tag: tagSet(TAGS.UI, TAGS.E2E, TAGS.SMOKE, TAGS.CRITICAL),
       annotation: {
         type: "known-bug",
         description:
-          "WebKit/Safari po HTTP: frontend ustawia ciasteczka sesji z atrybutem 'secure=false', " +
-          "który przeglądarka traktuje jak 'Secure' – WebKit je odrzuca i logowanie przez " +
-          "formularz kończy się błędem 'Authentication failed to set properly'.",
+          "WebKit/Safari over HTTP: the frontend sets session cookies with a 'secure=false' " +
+          "attribute, which the browser treats as 'Secure' – WebKit rejects them and logging in " +
+          "through the form fails with 'Authentication failed to set properly'.",
       },
     },
     async ({ registerPage, loginPage, profilePage, browserName }) => {
-      test.fail(browserName === "webkit", "Znany błąd: ciasteczka 'Secure' po HTTP w WebKit");
+      test.fail(browserName === "webkit", "Known bug: 'Secure' cookies over HTTP in WebKit");
       const user = createUser();
 
       await registerPage.navigateTo();

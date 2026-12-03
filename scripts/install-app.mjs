@@ -1,12 +1,12 @@
 /**
- * Pobiera aplikację Rolnopol do katalogu .rolnopol/ w PRZYPIĘTEJ wersji (commit)
- * i instaluje jej zależności. Przypięcie wersji gwarantuje, że testy lokalnie
- * i w CI biegną zawsze na tym samym kodzie aplikacji.
+ * Downloads the Rolnopol application into .rolnopol/ at a PINNED version (commit)
+ * and installs its dependencies. Pinning guarantees that tests run against the same
+ * application code locally and in CI.
  *
- *   npm run app:install              – instaluje, jeśli brak lub inna wersja
- *   npm run app:install -- --force   – instaluje od nowa
+ *   npm run app:install              – installs if missing or a different version is present
+ *   npm run app:install -- --force   – reinstalls from scratch
  *
- * Zmienne: ROLNOPOL_REPO (URL repozytorium), ROLNOPOL_REF (commit SHA).
+ * Variables: ROLNOPOL_REPO (repository URL), ROLNOPOL_REF (commit SHA).
  */
 import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
@@ -29,11 +29,11 @@ const installedRef = () => {
 const hasDependencies = () => existsSync(path.join(APP_DIR, "node_modules"));
 
 if (!force && installedRef() === REF && hasDependencies()) {
-  console.log(`Rolnopol ${REF.slice(0, 7)} jest już zainstalowany w .rolnopol/`);
+  console.log(`Rolnopol ${REF.slice(0, 7)} is already installed in .rolnopol/`);
   process.exit(0);
 }
 
-console.log(`Instaluję Rolnopol ${REF.slice(0, 7)} z ${REPO} ...`);
+console.log(`Installing Rolnopol ${REF.slice(0, 7)} from ${REPO} ...`);
 rmSync(APP_DIR, { recursive: true, force: true });
 mkdirSync(APP_DIR, { recursive: true });
 
@@ -43,4 +43,4 @@ run(`git fetch --quiet --depth 1 origin ${REF}`);
 run("git -c advice.detachedHead=false checkout --quiet FETCH_HEAD");
 run("npm ci --no-audit --no-fund --loglevel=error");
 
-console.log("Gotowe. Start aplikacji: npm run app:start (lub automatycznie przez npm test).");
+console.log("Done. Start the app with: npm run app:start (or automatically via npm test).");

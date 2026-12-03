@@ -5,11 +5,11 @@ import { buildAccount, buildStatistics, buildTransaction } from "@dataMock/finan
 import { FINANCIAL_ENDPOINTS } from "@utils/mocks/financial-api.mock";
 
 /**
- * Integracja frontendu z API na mockach: sprawdzamy, jak strona finansów
- * prezentuje dane i stany brzegowe, których na prawdziwym backendzie nie da się
- * łatwo (lub szybko) wywołać – duże kwoty, strata, awaria API, pusta historia.
+ * Frontend–API integration on mocks: we check how the financial page presents data
+ * and edge cases that are hard (or slow) to trigger on the real backend –
+ * large amounts, a loss, an API failure, an empty history.
  */
-test.describe("Panel finansów – frontend na zamockowanym API", () => {
+test.describe("Financial dashboard – frontend on a mocked API", () => {
   test.beforeEach(async ({ mockedUser, financialApiMock }) => {
     await financialApiMock.withAccount(buildAccount({ userId: mockedUser.id }));
     await financialApiMock.withStatistics(buildStatistics());
@@ -17,21 +17,21 @@ test.describe("Panel finansów – frontend na zamockowanym API", () => {
   });
 
   test(
-    "prezentuje dane z API w polskim formacie kwot i pobiera pierwszą stronę historii",
+    "shows API data in Polish amount format and requests the first history page",
     { tag: tagSet(TAGS.UI, TAGS.MOCKED, TAGS.SMOKE) },
     async ({ financialPage, financialApiMock }) => {
       const income = buildTransaction({
         type: "income",
         amount: 20000,
         category: "crops",
-        description: "Sprzedaż rzepaku",
+        description: "Rapeseed sale",
         balanceAfter: 20000,
       });
       const expense = buildTransaction({
         type: "expense",
         amount: 7654.33,
         category: "equipment",
-        description: "Serwis kombajnu",
+        description: "Combine harvester service",
         balanceAfter: 12345.67,
       });
       await financialApiMock.withAccount(buildAccount({ balance: 12345.67 }));
@@ -60,7 +60,7 @@ test.describe("Panel finansów – frontend na zamockowanym API", () => {
   );
 
   test(
-    "ujemny wynik netto jest oznaczony jako strata",
+    "negative net result is marked as a loss",
     { tag: tagSet(TAGS.UI, TAGS.MOCKED, TAGS.REGRESSION) },
     async ({ financialPage, financialApiMock }) => {
       await financialApiMock.withStatistics(
@@ -75,7 +75,7 @@ test.describe("Panel finansów – frontend na zamockowanym API", () => {
   );
 
   test(
-    "awaria API historii pokazuje komunikat błędu zamiast tabeli",
+    "history API failure shows an error message instead of the table",
     { tag: tagSet(TAGS.UI, TAGS.MOCKED, TAGS.REGRESSION) },
     async ({ financialPage, financialApiMock }) => {
       await financialApiMock.withTransactionsFailure(500, "Database unavailable");
@@ -89,7 +89,7 @@ test.describe("Panel finansów – frontend na zamockowanym API", () => {
   );
 
   test(
-    "nowe konto bez operacji pokazuje pusty stan historii i zerowe saldo",
+    "new account without operations shows an empty history and a zero balance",
     { tag: tagSet(TAGS.UI, TAGS.MOCKED, TAGS.REGRESSION) },
     async ({ financialPage }) => {
       await financialPage.navigateTo();

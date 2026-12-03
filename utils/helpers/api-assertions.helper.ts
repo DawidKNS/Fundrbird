@@ -1,13 +1,17 @@
 import { expect, type APIResponse } from "@playwright/test";
 import type { ApiError, ApiResponseBody, ApiSuccess } from "@api/models/api-response.model";
 
-/** Opis odpowiedzi doklejany do asercji – przy błędzie od razu widać, co zwróciło API. */
+/** Response description attached to assertions – on failure you immediately see what the API returned. */
 const describeResponse = async (response: APIResponse): Promise<string> =>
   `${response.url()} → ${response.status()} ${await response.text()}`;
 
 /**
- * Sprawdza status i kopertę sukcesu, zwraca otypowane `data`.
+ * Asserts the status and the success envelope, returns typed `data`.
  *   const user = await expectSuccess<UserProfile>(response, 200);
+ *
+ * @param response API response.
+ * @param status Expected HTTP status.
+ * @returns The `data` field of the response.
  */
 export async function expectSuccess<T>(response: APIResponse, status: number): Promise<T> {
   expect(response.status(), await describeResponse(response)).toBe(status);
@@ -17,8 +21,13 @@ export async function expectSuccess<T>(response: APIResponse, status: number): P
 }
 
 /**
- * Sprawdza status i kopertę błędu (oraz opcjonalnie treść komunikatu).
+ * Asserts the status and the error envelope (and optionally the error message).
  *   await expectFailure(response, 401, AuthMessage.invalidCredentials);
+ *
+ * @param response API response.
+ * @param status Expected HTTP status.
+ * @param message Expected error message (optional).
+ * @returns The error body.
  */
 export async function expectFailure(
   response: APIResponse,

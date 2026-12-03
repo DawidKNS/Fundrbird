@@ -1,7 +1,7 @@
 {
   "name": "rolnopol-e2e-tests",
   "version": "1.0.0",
-  "description": "Framework testów automatycznych (UI, API, frontend na mockach) dla aplikacji Rolnopol: Playwright + TypeScript + Page Object Model + fixtures + Allure",
+  "description": "Test automation framework (UI, API, frontend on mocks) for the Rolnopol application: Playwright + TypeScript + Page Object Model + fixtures + Allure",
   "author": "",
   "license": "ISC",
   "scripts": {

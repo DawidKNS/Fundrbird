@@ -1,5 +1,5 @@
 /**
- * Komunikaty autoryzacji – zwracane przez API i pokazywane w powiadomieniach UI.
+ * Authentication messages – returned by the API and shown in UI notifications.
  * Import: import { AuthMessage } from "@dataMessage/login-page";
  */
 export const AuthMessage = {

@@ -30,8 +30,13 @@ export class RegisterPage extends BasePage {
     };
   }
 
+  /**
+   * Fills in the registration form and clicks "Create Account". Does not check the result.
+   *
+   * @param user New account data (e.g. from `createUser()`).
+   */
   async register(user: NewUser): Promise<void> {
-    await test.step(`Zarejestruj konto ${user.email}`, async () => {
+    await test.step(`Register account ${user.email}`, async () => {
       await this.elements.emailInput.fill(user.email);
       await this.elements.displayNameInput.fill(user.displayedName);
       await this.elements.passwordInput.fill(user.password);

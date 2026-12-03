@@ -5,13 +5,13 @@ import { signInWithCookies } from "@utils/helpers/session.helper";
 import { test as base } from "./options.fixture";
 
 /**
- * Mocki API dla testów integracyjnych frontendu.
- * Backend serwuje tylko statyczne pliki strony – dane i sesja pochodzą z mocków.
+ * API mocks for frontend integration tests.
+ * The backend only serves static page files – data and session come from mocks.
  */
 type MockFixtures = {
   sessionMock: SessionMock;
   financialApiMock: FinancialApiMock;
-  /** Przeglądarka "zalogowana" zamockowanym użytkownikiem (fałszywy token + mock /authorization). */
+  /** Browser "logged in" as a mocked user (fake token + mocked /authorization). */
   mockedUser: UserProfile;
 };
 

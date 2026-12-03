@@ -4,21 +4,21 @@ import { signInWithCookies } from "@utils/helpers/session.helper";
 import { test as base } from "./api.fixture";
 
 /**
- * Zarządzanie danymi testowymi.
+ * Test data management.
  *
- * Każdy test dostaje WŁASNEGO, świeżo zarejestrowanego użytkownika (przez API):
- * brak współdzielonego stanu → testy są niezależne i biegną równolegle.
+ * Every test gets ITS OWN freshly registered user (via the API):
+ * no shared state → tests are independent and run in parallel.
  *
- * Konta NIE są usuwane po teście – celowo. Aplikacja nadaje nowym użytkownikom
- * id = max(id) + 1 i nie usuwa danych finansowych razem z kontem, więc usunięcie
- * konta sprawia, że kolejny użytkownik "dziedziczy" jego saldo (znany błąd,
- * tests/api/account-deletion.test.ts). Porządek zapewnia przywrócenie bazy
- * do stanu bazowego na starcie sesji (utils/global-setup.ts).
+ * Accounts are NOT deleted after a test – on purpose. The application assigns new users
+ * id = max(id) + 1 and does not delete financial data together with the account, so deleting
+ * an account makes the next user "inherit" its balance (known bug,
+ * tests/isolated/account-deletion.test.ts). Cleanliness is ensured by restoring the database
+ * to its base state at the start of the session (utils/global-setup.ts).
  */
 type TestDataFixtures = {
-  /** Nowy użytkownik zarejestrowany przez API (dane + token). */
+  /** New user registered via the API (data + token). */
   registeredUser: UserSession;
-  /** Jak registeredUser, a dodatkowo przeglądarka jest już zalogowana jego sesją. */
+  /** Like registeredUser, but the browser is already logged in with its session. */
   authenticatedUser: UserSession;
 };
 

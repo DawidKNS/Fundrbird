@@ -1,6 +1,6 @@
 export interface NewField {
   name: string;
-  /** Powierzchnia w hektarach. */
+  /** Area in hectares. */
   area: number;
 }
 

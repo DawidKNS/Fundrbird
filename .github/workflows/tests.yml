@@ -1,4 +1,4 @@
-name: Testy
+name: Tests
 
 on:
   push:
@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Jakość kodu (typecheck, lint, format)
+    name: Code quality (typecheck, lint, format)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -25,7 +25,7 @@ jobs:
       - run: npm run check
 
   tests:
-    name: Testy (shard ${{ matrix.shard }}/${{ strategy.job-total }})
+    name: Tests (shard ${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -40,17 +40,17 @@ jobs:
           cache: npm
       - run: npm ci
 
-      - name: Instalacja aplikacji Rolnopol (przypięta wersja)
+      - name: Install Rolnopol (pinned version)
         run: npm run app:install
 
-      - name: Instalacja przeglądarek
+      - name: Install browsers
         run: npx playwright install --with-deps chromium webkit
 
-      # Aplikację uruchamia webServer z playwright.config.ts.
-      - name: Testy
+      # The application is started by webServer from playwright.config.ts.
+      - name: Run tests
         run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
-      - name: Raport blob (do scalenia)
+      - name: Blob report (for merging)
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
@@ -58,7 +58,7 @@ jobs:
           path: blob-report
           retention-days: 1
 
-      - name: Wyniki Allure
+      - name: Allure results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
@@ -66,7 +66,7 @@ jobs:
           path: allure-results
           retention-days: 1
 
-      - name: Logi aplikacji
+      - name: Application logs
         if: ${{ failure() }}
         uses: actions/upload-artifact@v4
         with:
@@ -75,7 +75,7 @@ jobs:
           retention-days: 7
 
   report:
-    name: Raporty (HTML + Allure)
+    name: Reports (HTML + Allure)
     needs: tests
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
@@ -93,7 +93,7 @@ jobs:
           pattern: blob-report-*
           path: all-blob-reports
           merge-multiple: true
-      - name: Scalenie raportu Playwright
+      - name: Merge Playwright report
         run: npx playwright merge-reports --reporter html ./all-blob-reports
       - uses: actions/upload-artifact@v4
         with:
@@ -107,16 +107,16 @@ jobs:
           path: allure-results
           merge-multiple: true
 
-      # Historia Allure (trendy między przebiegami) jest przechowywana na GitHub Pages.
-      # Przy pierwszym przebiegu jej nie ma – wtedy raport powstaje bez historii.
-      - name: Pobranie historii Allure z GitHub Pages
+      # Allure history (trends across runs) is stored on GitHub Pages.
+      # It does not exist on the first run – the report is then generated without history.
+      - name: Download Allure history from GitHub Pages
         if: ${{ github.ref == 'refs/heads/main' }}
         run: |
           mkdir -p allure-history
           curl -fsSL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/allure-history/history.jsonl" \
-            -o allure-history/history.jsonl || echo "Brak historii – pierwszy przebieg."
+            -o allure-history/history.jsonl || echo "No history yet – first run."
 
-      - name: Raport Allure
+      - name: Generate Allure report
         run: npx allure generate
       - uses: actions/upload-artifact@v4
         with:
@@ -124,7 +124,7 @@ jobs:
           path: allure-report
           retention-days: 14
 
-      - name: Przygotowanie strony z raportami
+      - name: Build the reports site
         if: ${{ github.ref == 'refs/heads/main' }}
         run: |
           mkdir -p site
@@ -134,16 +134,16 @@ jobs:
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           sed -e "s|__RUN_URL__|$RUN_URL|" -e "s|__RUN_ID__|#${{ github.run_number }}|" \
             -e "s|__SHA__|${GITHUB_SHA::7}|" .github/pages/index.html > site/index.html
-      - name: Paczka dla GitHub Pages
+      - name: Package for GitHub Pages
         if: ${{ github.ref == 'refs/heads/main' }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   pages:
-    name: Publikacja raportów (GitHub Pages)
+    name: Publish reports (GitHub Pages)
     needs: report
-    # Tylko main: raporty z pull requestów nie nadpisują raportu głównej gałęzi.
+    # main only: reports from pull requests do not overwrite the main branch report.
     if: ${{ !cancelled() && needs.report.result == 'success' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -154,16 +154,16 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Publikacja
+      - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Link do raportów w podsumowaniu
+      - name: Add report links to the summary
         run: |
           URL="${{ steps.deployment.outputs.page_url }}"
           {
-            echo "## 📊 Raporty testów"
+            echo "## 📊 Test reports"
             echo ""
-            echo "- [Strona z raportami]($URL)"
-            echo "- [Raport Allure](${URL}allure/)"
-            echo "- [Raport Playwright](${URL}playwright/)"
+            echo "- [Reports site]($URL)"
+            echo "- [Allure report](${URL}allure/)"
+            echo "- [Playwright report](${URL}playwright/)"
           } >> "$GITHUB_STEP_SUMMARY"

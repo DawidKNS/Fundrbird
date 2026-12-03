@@ -1,5 +1,5 @@
 /**
- * Komunikaty modułu finansów – API i strona /financial.html.
+ * Financial module messages – API and the /financial.html page.
  * Import: import { FinancialMessage } from "@dataMessage/financial-page";
  */
 export const FinancialMessage = {

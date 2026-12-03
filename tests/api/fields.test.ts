@@ -4,9 +4,9 @@ import { createField } from "@dataFactory/field-factory";
 import { expectSuccess } from "@utils/helpers/api-assertions.helper";
 import type { Field } from "@api/models/field.model";
 
-test.describe("Fields API – pola uprawne użytkownika", () => {
+test.describe("Fields API – user's farm fields", () => {
   test(
-    "pełny cykl życia pola: utworzenie, edycja i usunięcie",
+    "full field lifecycle: create, update and delete",
     { tag: tagSet(TAGS.API, TAGS.REGRESSION) },
     async ({ fieldsApi, registeredUser: { token, userId } }) => {
       const newField = createField();
@@ -28,15 +28,15 @@ test.describe("Fields API – pola uprawne użytkownika", () => {
   );
 
   test(
-    "pole z pustą nazwą i ujemną powierzchnią jest odrzucane",
+    "field with an empty name and negative area is rejected",
     {
       tag: tagSet(TAGS.API, TAGS.KNOWN_BUG),
       annotation: {
         type: "known-bug",
         description:
-          "POST /fields nie waliduje danych: zwraca 201 dla name='' i area<0. " +
-          "Test oczekuje 400 i jest oznaczony test.fail() – gdy błąd zostanie " +
-          "naprawiony, test zacznie 'nieoczekiwanie przechodzić' i trzeba zdjąć oznaczenie.",
+          "POST /fields does not validate input: it returns 201 for name='' and area<0. " +
+          "The test expects 400 and is marked with test.fail() – once the bug is fixed, " +
+          "the test will 'unexpectedly pass' and the marker must be removed.",
       },
     },
     async ({ fieldsApi, registeredUser: { token } }) => {
