@@ -1,70 +1,76 @@
 # Rolnopol – framework testów automatycznych
 
-Framework testów UI, API i integracji frontendu na mockach dla aplikacji
-[Rolnopol](https://github.com/jaktestowac/rolnopol) (zarządzanie gospodarstwem rolnym).
+Projekt zawiera testy automatyczne aplikacji [Rolnopol](https://github.com/jaktestowac/rolnopol).
+Rolnopol to aplikacja do zarządzania gospodarstwem rolnym. Testy sprawdzają interfejs (UI),
+API oraz działanie frontendu na zamockowanych danych.
 
-**Stack:** Playwright · TypeScript (strict) · Page Object Model · fixtures · faker · Allure 3 ·
-ESLint · Prettier · husky + lint-staged · GitHub Actions
+**Narzędzia:** Playwright · TypeScript (strict) · Page Object Model · fixtures · faker ·
+Allure 3 · ESLint · Prettier · husky + lint-staged · GitHub Actions
 
 ---
 
 ## Szybki start
 
-Wymagania: **Node.js 22+**, Git.
+Wymagania: **Node.js 22+** i Git.
 
 ```bash
-npm ci                                   # zależności + hook pre-commit
-npx playwright install chromium webkit   # przeglądarki
-npm run app:install                      # pobiera Rolnopol (przypięta wersja) do .rolnopol/
-npm test                                 # Playwright sam uruchamia aplikację i testy
+npm ci                                   # instaluje zależności i hook pre-commit
+npx playwright install chromium webkit   # instaluje przeglądarki
+npm run app:install                      # pobiera aplikację Rolnopol do katalogu .rolnopol/
+npm test                                 # uruchamia aplikację i testy
 ```
 
-Nie trzeba ręcznie uruchamiać aplikacji ani tworzyć pliku `.env`: domyślne wartości
-wystarczą, a `webServer` w `playwright.config.ts` startuje aplikację (lub używa już
-działającej na `localhost:3000`).
+Nie musisz ręcznie uruchamiać aplikacji. Nie musisz też tworzyć pliku `.env`, bo wartości
+domyślne wystarczą. Playwright sam uruchamia aplikację przed testami. Jeśli aplikacja już
+działa na `localhost:3000`, Playwright użyje tej instancji.
 
 Raporty:
 
 ```bash
 npm run report          # raport HTML Playwrighta
-npm run allure:report   # raport Allure (bez Javy)
+npm run allure:report   # raport Allure (nie wymaga Javy)
 ```
 
 ## Komendy
 
-| Komenda                                               | Co robi                                               |
-| ----------------------------------------------------- | ----------------------------------------------------- |
-| `npm test`                                            | wszystkie testy, wszystkie projekty                   |
-| `npm run test:api`                                    | tylko testy API (bez przeglądarki)                    |
-| `npm run test:chromium`                               | API + UI w Chromium – najszybsza pełna weryfikacja    |
-| `npm run test:e2e` / `test:mocked`                    | ścieżki E2E / frontend na mockach                     |
-| `npm run test:smoke` / `test:critical`                | po priorytecie (tagi)                                 |
-| `npm run test:headed` / `test:ui-mode` / `test:debug` | tryby deweloperskie                                   |
-| `npm run app:install` / `app:start`                   | instalacja / ręczny start aplikacji w trybie testowym |
-| `npm run check`                                       | typecheck + ESLint + Prettier (to samo co w CI)       |
+| Komenda                                               | Co robi                                                |
+| ----------------------------------------------------- | ------------------------------------------------------ |
+| `npm test`                                            | uruchamia wszystkie testy we wszystkich projektach     |
+| `npm run test:api`                                    | uruchamia tylko testy API (bez przeglądarki)           |
+| `npm run test:chromium`                               | uruchamia testy API i UI w Chromium (najszybsza opcja) |
+| `npm run test:e2e` / `test:mocked`                    | uruchamia testy E2E / testy frontendu na mockach       |
+| `npm run test:smoke` / `test:critical`                | uruchamia testy z wybranym tagiem                      |
+| `npm run test:headed` / `test:ui-mode` / `test:debug` | tryby do pracy nad testami                             |
+| `npm run app:install` / `app:start`                   | instaluje aplikację / uruchamia ją ręcznie             |
+| `npm run check`                                       | sprawdza typy, ESLint i Prettier (to samo co w CI)     |
 
 ## Scenariusze testowe
 
-| #   | Warstwa             | Plik                                          | Scenariusz                                                                              |
-| --- | ------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------- |
-| 1   | UI E2E              | `tests/ui/registration.test.ts`               | Rejestracja → logowanie → profil z danymi nowego użytkownika                            |
-| 2   | UI E2E              | `tests/ui/login.test.ts`                      | Błędne hasło (komunikat, brak sesji) · wylogowanie kończy sesję                         |
-| 3   | UI E2E + API        | `tests/ui/financial.test.ts`                  | Dodanie przychodu formularzem → saldo, podsumowanie, historia + weryfikacja stanu w API |
-| 4   | API                 | `tests/api/auth.test.ts`                      | Rejestracja/logowanie, 401 przy złym haśle i bez tokenu, 409 przy zajętym emailu        |
-| 5   | API                 | `tests/api/financial.test.ts`                 | Reguły salda: przychód/wydatek, statystyki, zakaz debetu, przychód wymaga karty         |
-| 6   | API                 | `tests/api/fields.test.ts`                    | CRUD pól uprawnych · walidacja danych (znany błąd)                                      |
-| 7   | Frontend na mockach | `tests/ui-mocked/financial-dashboard.test.ts` | Format kwot pl-PL, paginacja w zapytaniu, strata netto, awaria API, pusty stan          |
-| 8   | API (izolowany)     | `tests/isolated/account-deletion.test.ts`     | Usunięcie konta nie może ujawnić danych kolejnemu użytkownikowi (znany błąd)            |
+| #   | Rodzaj              | Plik                                          | Co sprawdza                                                                         |
+| --- | ------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| 1   | UI E2E              | `tests/ui/registration.test.ts`               | Rejestracja, logowanie i profil nowego użytkownika                                  |
+| 2   | UI E2E              | `tests/ui/login.test.ts`                      | Błędne hasło (komunikat, brak sesji) oraz wylogowanie                               |
+| 3   | UI E2E + API        | `tests/ui/financial.test.ts`                  | Dodanie przychodu w formularzu: saldo, podsumowanie, historia i zapis w API         |
+| 4   | API                 | `tests/api/auth.test.ts`                      | Rejestracja i logowanie, błąd 401 (złe hasło, brak tokenu), błąd 409 (zajęty email) |
+| 5   | API                 | `tests/api/financial.test.ts`                 | Zasady salda: przychód, wydatek, statystyki, brak debetu, wymagana karta            |
+| 6   | API                 | `tests/api/fields.test.ts`                    | Dodanie, edycja i usunięcie pola uprawnego oraz walidacja danych (znany błąd)       |
+| 7   | Frontend na mockach | `tests/ui-mocked/financial-dashboard.test.ts` | Polski format kwot, paginacja, strata, błąd API, pusta historia                     |
+| 8   | API (izolowany)     | `tests/isolated/account-deletion.test.ts`     | Dane usuniętego konta nie trafiają do nowego użytkownika (znany błąd)               |
 
-Testy UI biegną w 2 projektach: Chromium i WebKit (silniki Chrome/Edge i Safari).
+Testy UI działają w dwóch przeglądarkach: Chromium (silnik Chrome i Edge) i WebKit
+(silnik Safari).
 
-Dlaczego te scenariusze: moduł finansowy i autoryzacja to obszary o największym ryzyku
-biznesowym (pieniądze, dostęp do danych). Każda warstwa testuje to, co jej najlepiej wychodzi:
+**Dlaczego te scenariusze?** Finanse i logowanie to obszary o największym ryzyku.
+Błąd w nich oznacza utratę pieniędzy albo dostęp do cudzych danych. Każdy rodzaj testu
+ma inne zadanie:
 
-- **API** – reguły biznesowe i kontrakty (statusy, komunikaty, salda). Szybkie i precyzyjne.
-- **UI E2E** – kilka krytycznych ścieżek użytkownika na prawdziwym backendzie.
-- **Frontend na mockach** – prezentacja danych i stany brzegowe trudne do wywołania na
-  prawdziwym backendzie (duże kwoty, strata, błąd 500), w sposób deterministyczny.
+- **Testy API** sprawdzają zasady biznesowe: statusy odpowiedzi, komunikaty i salda.
+  Są szybkie i dokładne.
+- **Testy UI E2E** sprawdzają kilka najważniejszych ścieżek użytkownika na prawdziwym
+  backendzie.
+- **Testy na mockach** sprawdzają, jak strona pokazuje dane. Mocki pozwalają łatwo
+  wywołać przypadki trudne do uzyskania na prawdziwym backendzie, np. duże kwoty,
+  stratę albo błąd 500. Wynik jest zawsze taki sam.
 
 ## Architektura
 
@@ -73,85 +79,89 @@ tests  ──►  fixtures (utils/lib)  ──►  Page Objects (pages)   ──
                                   ├─►  klienci API (api)       ──►  ApiClient (utils/helpers)
                                   ├─►  mocki API (utils/mocks)
                                   └─►  dane testowe (data)
-                    konfiguracja (config) – jedno źródło prawdy dla wszystkich warstw
+                    konfiguracja (config) – wspólna dla wszystkich warstw
 ```
 
-Testy importują wyłącznie `test`/`expect` z `@lib/base-tests` i dostają wszystko przez
-fixture'y. Nie tworzą obiektów, nie znają URL-i ani selektorów.
+Testy importują tylko `test` i `expect` z `@lib/base-tests`. Wszystko inne dostają przez
+fixture'y. Testy nie tworzą obiektów i nie znają adresów URL ani selektorów.
 
 ### Struktura projektu
 
 ```
 api/
-  clients/          AuthApi, UsersApi, FinancialApi, FieldsApi – endpointy domenowe
-  models/           typy żądań/odpowiedzi (wspólne dla klientów, mocków i asercji)
+  clients/            klienci API: AuthApi, UsersApi, FinancialApi, FieldsApi
+  models/             typy żądań i odpowiedzi (używają ich klienci, mocki i asercje)
 config/
-  env.ts            ładowanie opcjonalnego .env
-  app-test-config.ts  środowiska (TEST_ENV) i rozwiązana konfiguracja
+  env.ts              wczytuje opcjonalny plik .env
+  app-test-config.ts  definiuje środowiska (TEST_ENV) i konfigurację uruchomienia
 data/
-  factories/        generatory danych (faker): użytkownik, transakcja, pole
-  static/           tagi, testowa karta płatnicza
-  message/          komunikaty aplikacji (API i UI)
-  mocks/            buildery odpowiedzi API dla mocków
+  factories/          generatory danych (faker): użytkownik, transakcja, pole
+  static/             tagi i testowa karta płatnicza
+  message/            komunikaty aplikacji (z API i z UI)
+  mocks/              gotowe odpowiedzi API dla mocków
 pages/
-  base.page.ts      ścieżka, navigateTo(), expectToBeOpened(), komponenty wspólne
-  components/       HeaderComponent, NotificationComponent, TransactionFormComponent
-  *.page.ts         LoginPage, RegisterPage, ProfilePage, FinancialPage
+  base.page.ts        klasa bazowa: ścieżka, navigateTo(), expectToBeOpened()
+  components/         HeaderComponent, NotificationComponent, TransactionFormComponent
+  *.page.ts           LoginPage, RegisterPage, ProfilePage, FinancialPage
 utils/
-  lib/base-tests.ts mergeTests – jedyny punkt importu w testach
-  lib/fixtures/     options → api → test-data · mocks · page-objects
-  mocks/            ApiMock (baza), FinancialApiMock, SessionMock
-  helpers/          ApiClient, asercje API, formatowanie kwot, sesja przez cookies
-  global-setup.ts   healthcheck + reset bazy przed testami
-scripts/            instalacja i start aplikacji (cross-platform, Node)
+  lib/base-tests.ts   łączy fixture'y; jedyny import w testach
+  lib/fixtures/       fixture'y: options, api, test-data, mocks, page-objects
+  mocks/              mocki API: ApiMock (baza), FinancialApiMock, SessionMock
+  helpers/            ApiClient, asercje API, formatowanie kwot, sesja przez cookies
+  global-setup.ts     sprawdza, czy aplikacja działa, i czyści bazę przed testami
+scripts/              instalacja i uruchamianie aplikacji (działa na każdym systemie)
 tests/
   api/ · ui/ · ui-mocked/ · isolated/
 ```
 
-### Kluczowe decyzje
+### Najważniejsze decyzje
 
-**Page Object Model z komponentami.** Lokatory są pogrupowane w `elements` i `buttons`,
-a metody opisują intencję użytkownika (`addTransaction`, `login`), nie pojedyncze kliknięcia.
-Asercje dotyczące strony to metody `expect*()`, dzięki czemu testy czytają się jak scenariusz.
-Elementy powtarzalne (nawigacja, powiadomienia, formularz transakcji) są osobnymi komponentami.
+**Page Object Model z komponentami.** Lokatory są podzielone na grupy `elements` i `buttons`.
+Metody opisują działanie użytkownika, np. `addTransaction` albo `login`, a nie pojedyncze
+kliknięcia. Asercje dotyczące strony są w metodach `expect*()`. Dzięki temu test czyta się
+jak scenariusz. Elementy wspólne dla wielu stron (nawigacja, powiadomienia, formularz
+transakcji) są osobnymi komponentami.
 
-**Lokatory.** Kolejność preferencji: `data-testid` (logowanie, rejestracja, profil), potem
-role ARIA (`getByRole("alert")`, `getByRole("navigation")`), a na końcu stabilne `id`.
-Strona finansów nie ma `data-testid` ani powiązanych etykiet, więc tam używane są `id`,
-z komentarzem wyjaśniającym ten wybór.
+**Lokatory.** Najpierw używam `data-testid` (strony logowania, rejestracji i profilu).
+Jeśli go nie ma, używam ról ARIA, np. `getByRole("alert")`. Na końcu używam atrybutu `id`.
+Strona finansów nie ma `data-testid` ani etykiet pól, dlatego tam używam `id`.
+W kodzie jest komentarz, który to wyjaśnia.
 
-**Dwa poziomy klientów API.** Metody surowe (`register()`) zwracają `APIResponse` i służą
-testom API do sprawdzania statusów i błędów. Metody-kroki (`registerUser()`) zawierają
-asercję sukcesu i zwracają otypowane dane, więc fixture'y i testy UI mogą przygotować
-stan jednym wywołaniem. Token jest przekazywany per request, dzięki czemu klient jest
-bezstanowy i jeden kontekst obsługuje wielu użytkowników.
+**Dwa rodzaje metod w klientach API.** Metody podstawowe, np. `register()`, zwracają
+surową odpowiedź. Testy API sprawdzają w niej status i komunikat błędu. Metody pomocnicze,
+np. `registerUser()`, same sprawdzają, czy operacja się udała, i zwracają gotowe dane.
+Używają ich fixture'y i testy UI do szybkiego przygotowania danych. Token jest podawany
+przy każdym zapytaniu. Dzięki temu jeden klient może obsłużyć wielu użytkowników.
 
-**Przygotowanie stanu przez API, weryfikacja w UI.** Testy UI logują się przez API
-(fixture `authenticatedUser` ustawia ciasteczka sesji), a dane tworzą przez API. Formularz
-logowania jest testowany osobno, więc nie ma potrzeby klikać go w każdym teście. Test
-dodania transakcji dodatkowo sprawdza w API, czy UI pokazuje to, co faktycznie zapisano.
+**Dane przygotowane przez API, sprawdzenie w UI.** Testy UI nie logują się przez formularz.
+Fixture `authenticatedUser` loguje użytkownika przez API i ustawia ciasteczka sesji.
+Dane testowe też powstają przez API. Formularz logowania ma osobny test. Test dodania
+transakcji sprawdza dodatkowo w API, czy dane w UI zgadzają się z danymi w bazie.
 
-**Mocki typowane modelami API.** `FinancialApiMock` przechwytuje endpointy po ścieżce,
-odpowiada kopertą w formacie aplikacji i zapamiętuje zapytania (test sprawdza parametry
-paginacji). Buildery w `data/mocks` używają typów z `api/models`, więc zmiana kontraktu
-API kończy się błędem kompilacji mocków zamiast cichego rozjazdu.
+**Mocki zgodne z typami API.** `FinancialApiMock` przechwytuje zapytania do wybranych
+endpointów. Zwraca odpowiedź w takim samym formacie jak aplikacja. Zapamiętuje też
+zapytania, więc test może sprawdzić parametry paginacji. Dane mocków używają typów
+z `api/models`. Jeśli zmieni się format API, mocki przestaną się kompilować. Błąd będzie
+widoczny od razu.
 
-**Deterministyczne środowisko przeglądarki.** Ustawione są `locale: pl-PL` i
-`timezoneId: Europe/Warsaw`, bo frontend formatuje kwoty i daty według locale.
-Oczekiwane kwoty liczy `formatRol()` (Intl): polski format ma nieoczywiste reguły,
-np. twardą spację jako separator tysięcy i brak separatora w liczbach 4-cyfrowych.
+**Stałe ustawienia przeglądarki.** Przeglądarka ma ustawiony język `pl-PL` i strefę
+czasową `Europe/Warsaw`. Frontend formatuje kwoty i daty według tych ustawień.
+Oczekiwane kwoty oblicza funkcja `formatRol()`, która korzysta z `Intl`. Polski format
+ma nietypowe zasady. Separatorem tysięcy jest twarda spacja, a liczby czterocyfrowe
+nie mają separatora.
 
 ### Konfiguracja środowisk
 
-| Zmienna        | Domyślnie               | Opis                                                                      |
-| -------------- | ----------------------- | ------------------------------------------------------------------------- |
-| `TEST_ENV`     | `local`                 | `local` – Playwright uruchamia aplikację; `remote` – działa gdzie indziej |
-| `BASE_URL`     | `http://localhost:3000` | adres aplikacji (wymagany dla `remote`)                                   |
-| `ROLNOPOL_REF` | przypięty commit        | wersja aplikacji instalowana przez `app:install`                          |
+| Zmienna        | Wartość domyślna        | Opis                                                                              |
+| -------------- | ----------------------- | --------------------------------------------------------------------------------- |
+| `TEST_ENV`     | `local`                 | `local`: Playwright uruchamia aplikację; `remote`: aplikacja działa gdzie indziej |
+| `BASE_URL`     | `http://localhost:3000` | adres aplikacji (wymagany dla `remote`)                                           |
+| `ROLNOPOL_REF` | przypięty commit        | wersja aplikacji, którą instaluje `app:install`                                   |
 
-Wartości można podać w `.env` (wzór: `.env.example`) albo jako zmienne środowiskowe.
-Nowe środowisko to jeden wpis w `config/app-test-config.ts`. Przykład testów na
-instancji z Dockera:
+Wartości można ustawić w pliku `.env` (wzór jest w `.env.example`) albo jako zmienne
+środowiskowe. Nowe środowisko dodaje się jednym wpisem w `config/app-test-config.ts`.
+
+Przykład: testy na aplikacji uruchomionej w Dockerze.
 
 ```bash
 docker run -p 3000:3000 -d jaktestowac/rolnopol
@@ -160,79 +170,90 @@ TEST_ENV=remote BASE_URL=http://localhost:3000 npm test
 
 ### Dane testowe
 
-- **Izolacja przez unikalne dane.** Każdy test dostaje własnego, świeżo zarejestrowanego
-  użytkownika (fixture `registeredUser`, generowany przez faker). Testy nie współdzielą
-  stanu, więc mogą biec w pełni równolegle (`fullyParallel`).
-- **Czysty stan na starcie.** Aplikacja działa w trybie `NODE_ENV=test`, który przy
-  starcie przywraca bazę do stanu bazowego. `global-setup` dodatkowo resetuje bazę
-  (tylko lokalnie), także gdy Playwright użył już działającej instancji.
-- **Bez usuwania kont po teście.** To decyzja wynikająca ze znalezionego błędu
-  (patrz niżej): usunięcie konta powoduje przejęcie jego danych przez kolejnego użytkownika.
-- **Testy destrukcyjne w izolacji.** Projekt `isolated` jest teardownem pozostałych
-  projektów, więc startuje dopiero po nich. Uwaga: jako teardown uruchamia się zawsze,
-  także przy filtrowaniu (`--grep`, `--project`). To jeden szybki test API.
+- **Każdy test ma własne dane.** Każdy test dostaje nowego użytkownika (fixture
+  `registeredUser`, dane z faker). Testy nie korzystają ze wspólnych danych. Dlatego
+  mogą działać równolegle (`fullyParallel`).
+- **Czysta baza na starcie.** Aplikacja działa w trybie `NODE_ENV=test`. W tym trybie
+  przywraca bazę do stanu początkowego przy każdym starcie. Dodatkowo `global-setup`
+  czyści bazę przed testami. Robi to tylko lokalnie, także wtedy, gdy aplikacja już działała.
+- **Konta nie są usuwane po teście.** Powodem jest błąd aplikacji opisany niżej.
+  Po usunięciu konta jego dane przechodzą na następnego użytkownika.
+- **Testy usuwające dane działają osobno.** Projekt `isolated` uruchamia się dopiero
+  po wszystkich pozostałych testach (jako `teardown`). Uwaga: ten projekt uruchamia się
+  zawsze, także z filtrami `--grep` i `--project`. Zawiera jeden szybki test API.
 
-### Raportowanie
+### Raporty
 
-- **Lokalnie:** `list` (konsola), HTML Playwrighta i Allure 3 (kroki `test.step`,
-  tagi, adnotacje znanych błędów, informacje o środowisku).
-- **Przy błędzie:** screenshot, wideo i trace. Logi aplikacji trafiają do `logs/rolnopol.log`,
-  żeby nie zaśmiecać wyniku testów (aplikacja loguje też oczekiwane błędy).
-- **CI:** adnotacje GitHub, raporty blob z shardów scalane w jeden raport HTML oraz raport
-  Allure (artefakty workflow).
+- **Lokalnie:** wynik w konsoli, raport HTML Playwrighta i raport Allure 3. Allure pokazuje
+  kroki testów, tagi, znane błędy i informacje o środowisku.
+- **Gdy test nie przejdzie:** zapisywany jest zrzut ekranu, nagranie wideo i trace.
+  Logi aplikacji trafiają do pliku `logs/rolnopol.log`. Dzięki temu nie zaśmiecają
+  wyniku testów, bo aplikacja zapisuje w logach także błędy oczekiwane w testach.
+- **W CI:** błędy są widoczne bezpośrednio na GitHubie. Raporty z obu części testów
+  (shardów) są łączone w jeden raport HTML. Powstaje też raport Allure. Oba raporty można
+  pobrać z wyników workflow.
+- **GitHub Pages:** po każdym przebiegu na gałęzi `main` oba raporty są publikowane na
+  stronie <https://dawidkns.github.io/Fundrbird/>. Link pojawia się też na stronie przebiegu
+  w GitHub Actions. Raport Allure pokazuje historię wyników z poprzednich przebiegów.
+  Raporty z pull requestów nie są publikowane, żeby nie nadpisały raportu z `main`.
 
-## Jakość i CI
+## Jakość kodu i CI
 
-- **TypeScript strict** z aliasami ścieżek (`@pages/*`, `@api/*`, `@dataFactory/*`, …).
-- **ESLint** (typescript-eslint, eslint-plugin-playwright, unicorn, jsdoc). Reguły Playwrighta
-  blokują m.in. `test.only`, `waitForTimeout`, brak `await` i `force: true`. Zakaz logiki
-  warunkowej dotyczy testów, a nie Page Objectów.
-- **Prettier** + **husky/lint-staged**: pre-commit formatuje i lintuje zmienione pliki.
-- **GitHub Actions** (`.github/workflows/tests.yml`): job jakości (`npm run check`), testy
-  w 2 shardach równolegle, potem scalenie raportów HTML i Allure. W CI włączone są
-  `retries: 2`, `forbidOnly` i 2 workery na shard.
+- **TypeScript w trybie strict** z aliasami ścieżek, np. `@pages/*`, `@api/*`.
+- **ESLint** z regułami dla TypeScript i Playwrighta. Reguły blokują m.in. `test.only`,
+  `waitForTimeout`, brak `await` i `force: true`. Zakaz instrukcji warunkowych dotyczy
+  tylko testów, a nie Page Objectów.
+- **Prettier** formatuje kod. **husky** i **lint-staged** przed każdym commitem formatują
+  i sprawdzają zmienione pliki.
+- **GitHub Actions** (`.github/workflows/tests.yml`) najpierw sprawdza jakość kodu
+  (`npm run check`). Potem uruchamia testy w dwóch równoległych częściach (shardach).
+  Na końcu łączy raporty HTML i Allure. W CI testy mają 2 ponowienia (`retries`),
+  a `test.only` blokuje uruchomienie.
 
 ## Znalezione błędy aplikacji
 
-Podczas pisania testów znalazłem trzy błędy w aplikacji. Każdy jest udokumentowany
-testem z `test.fail()` i adnotacją `known-bug`. Taki test przechodzi, dopóki błąd istnieje.
-Gdy błąd zostanie naprawiony, test „nieoczekiwanie przejdzie” i zasygnalizuje,
-że trzeba zdjąć oznaczenie.
+Podczas pisania testów znalazłem trzy błędy w aplikacji. Każdy błąd ma test oznaczony
+`test.fail()` i adnotacją `known-bug`. Taki test przechodzi, dopóki błąd istnieje.
+Gdy ktoś naprawi błąd, test zgłosi to jako nieoczekiwany wynik. To sygnał, że trzeba
+usunąć oznaczenie.
 
-1. **Wyciek danych finansowych po usunięciu konta (krytyczny).** Nowe konto dostaje
-   `id = max(id) + 1`, a usunięcie konta nie usuwa jego danych finansowych. Kolejny
-   zarejestrowany użytkownik dostaje to samo id i widzi cudze saldo oraz historię transakcji.
-   Test: `tests/isolated/account-deletion.test.ts`.
-2. **Logowanie przez formularz nie działa w Safari/WebKit po HTTP.** `storage.js` dokleja
-   do ciasteczek `secure=false`. Przeglądarki traktują sam atrybut `Secure` jako ustawiony,
-   niezależnie od wartości. Chromium akceptuje takie ciasteczka na `localhost`, WebKit je
-   odrzuca, więc frontend zgłasza „Authentication failed to set properly”.
+1. **Wyciek danych finansowych po usunięciu konta (błąd krytyczny).** Nowe konto dostaje
+   numer `id = max(id) + 1`. Usunięcie konta nie usuwa jego danych finansowych.
+   Następny zarejestrowany użytkownik dostaje ten sam numer `id`. Widzi wtedy cudze
+   saldo i historię transakcji. Test: `tests/isolated/account-deletion.test.ts`.
+2. **Logowanie przez formularz nie działa w Safari (WebKit) przez HTTP.** Plik
+   `storage.js` dodaje do ciasteczek tekst `secure=false`. Przeglądarka nie czyta wartości
+   tego atrybutu. Widzi tylko słowo `secure`, więc traktuje ciasteczko jako bezpieczne.
+   Chromium przyjmuje takie ciasteczka na `localhost`, a WebKit je odrzuca. Frontend
+   pokazuje wtedy błąd „Authentication failed to set properly”.
    Test: `tests/ui/registration.test.ts` (oczekiwany błąd tylko w WebKit).
 3. **Brak walidacji pól uprawnych.** `POST /fields` przyjmuje pustą nazwę i ujemną
-   powierzchnię (201 zamiast 400). Test: `tests/api/fields.test.ts`.
+   powierzchnię. Zwraca status 201 zamiast 400. Test: `tests/api/fields.test.ts`.
 
-Dodatkowo (bez osobnego testu): na stronie profilu dwa przyciski mają `id="logout-btn"`,
-a obsługa jest podpinana przez `getElementById`. Przycisk w nagłówku profilu bywa przez
-to martwy (race condition, zaobserwowane na emulacji mobilnej Chrome). Testy wylogowują się więc przez
-menu nawigacji.
+Jest też czwarty problem, bez osobnego testu. Na stronie profilu dwa przyciski mają
+ten sam `id="logout-btn"`. Skrypty szukają przycisku przez `getElementById`, który zwraca
+tylko pierwszy z nich. Dlatego przycisk wylogowania w nagłówku profilu czasem nie działa.
+Zauważyłem to na emulacji telefonu w Chrome. Testy wylogowują się przez menu nawigacji.
 
 ## Założenia i ograniczenia
 
-- **Przypięta wersja aplikacji** (commit w `scripts/install-app.mjs`). Testy lokalnie i w CI
-  biegną na tym samym kodzie. Aktualizacja wersji to świadoma zmiana `ROLNOPOL_REF`.
-- **Tryb `NODE_ENV=test`** wyłącza rate limiting aplikacji (100 zapytań / 30 s na IP).
-  Bez tego testy równoległe dostawałyby 429. Na środowisku `remote` trzeba to uwzględnić.
-- **Zakres** obejmuje autoryzację, finanse i pola uprawne. Pozostałe moduły aplikacji
-  (marketplace, messenger, gRPC, WebSockety) są poza zakresem zadania.
-- **Przeglądarki:** Chromium i WebKit pokrywają silniki Chrome/Edge i Safari; to drugie
-  wyłapało realny błąd (pkt 2 w „Znalezione błędy”). Firefox i emulacja mobilna
-  (`devices["Pixel 7"]`, `devices["iPhone 15"]`) nie są wymagane w zadaniu i wydłużałyby
-  przebieg bez pokrycia nowych scenariuszy. Każda z nich to jeden wpis w `projects`,
-  a `HeaderComponent` obsługuje już menu mobilne.
+- **Stała wersja aplikacji.** Testy używają konkretnego commita aplikacji (ustawionego
+  w `scripts/install-app.mjs`). Lokalnie i w CI testy działają na tym samym kodzie.
+  Aby zmienić wersję, trzeba zmienić `ROLNOPOL_REF`.
+- **Tryb `NODE_ENV=test` wyłącza limit zapytań.** Aplikacja domyślnie pozwala na
+  100 zapytań na 30 sekund z jednego adresu IP. Bez tego trybu testy równoległe
+  dostawałyby błąd 429. Na środowisku `remote` trzeba o tym pamiętać.
+- **Zakres testów** obejmuje logowanie, finanse i pola uprawne. Inne moduły aplikacji
+  (marketplace, komunikator, gRPC, WebSockety) nie są częścią zadania.
+- **Przeglądarki.** Chromium i WebKit obejmują silniki Chrome, Edge i Safari. Testy
+  w WebKit znalazły prawdziwy błąd (punkt 2 w „Znalezionych błędach”). Firefox i emulacja
+  telefonów (`devices["Pixel 7"]`, `devices["iPhone 15"]`) nie są wymagane w zadaniu.
+  Wydłużyłyby testy i nie sprawdzałyby nowych scenariuszy. Każdą z tych opcji można dodać
+  jednym wpisem w `projects`. `HeaderComponent` obsługuje już menu na telefonach.
 
-## Dalszy rozwój
+## Możliwy dalszy rozwój
 
-- walidacja kontraktów API schematem (np. zod / OpenAPI z `/schema/openapi.json`),
-- testy wizualne kluczowych widoków (`toHaveScreenshot`),
-- testy dostępności (`@axe-core/playwright`),
-- publikacja raportu Allure z historią na GitHub Pages.
+- sprawdzanie formatu odpowiedzi API według schematu (np. zod albo OpenAPI
+  z `/schema/openapi.json`),
+- testy wizualne najważniejszych ekranów (`toHaveScreenshot`),
+- testy dostępności (`@axe-core/playwright`).
