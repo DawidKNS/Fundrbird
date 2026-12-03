@@ -1,0 +1,93 @@
+import { expect, type Locator, type Page } from "@playwright/test";
+import { BasePage } from "@pages/base.page";
+import { TransactionFormComponent } from "@pages/components/transaction-form.component";
+import type { Transaction } from "@api/models/financial.model";
+import { formatAmount, formatRol } from "@utils/helpers/format.helper";
+
+interface Elements {
+  balance: Locator;
+  totalIncome: Locator;
+  totalExpenses: Locator;
+  transactionCount: Locator;
+  netIncome: Locator;
+  transactionsContainer: Locator;
+  transactionRows: Locator;
+}
+
+export interface FinancialSummary {
+  balance: number;
+  totalIncome: number;
+  totalExpenses: number;
+  transactionCount: number;
+}
+
+type HistoryEntry = Pick<
+  Transaction,
+  "type" | "category" | "description" | "amount" | "balanceAfter"
+>;
+
+/**
+ * FinancialPage – /financial.html: saldo, podsumowanie, formularz i historia transakcji.
+ * Lokatory po id – strona nie ma data-testid (patrz TransactionFormComponent).
+ */
+export class FinancialPage extends BasePage {
+  readonly path = "/financial.html";
+  readonly elements: Elements;
+  readonly transactionForm: TransactionFormComponent;
+
+  constructor(page: Page) {
+    super(page);
+    const transactions = page.locator("#transactions-container");
+    this.elements = {
+      balance: page.locator("#current-balance"),
+      totalIncome: page.locator("#total-income"),
+      totalExpenses: page.locator("#total-expenses"),
+      transactionCount: page.locator("#transaction-count"),
+      netIncome: page.locator("#net-income"),
+      transactionsContainer: transactions,
+      transactionRows: transactions.locator("tbody").getByRole("row"),
+    };
+    this.transactionForm = new TransactionFormComponent(page);
+  }
+
+  async expectSummary(summary: FinancialSummary): Promise<void> {
+    await expect(this.elements.balance).toHaveText(formatRol(summary.balance));
+    await expect(this.elements.totalIncome).toHaveText(formatAmount(summary.totalIncome));
+    await expect(this.elements.totalExpenses).toHaveText(formatAmount(summary.totalExpenses));
+    await expect(this.elements.transactionCount).toHaveText(String(summary.transactionCount));
+    await expect(this.elements.netIncome).toHaveText(
+      formatAmount(summary.totalIncome - summary.totalExpenses),
+    );
+  }
+
+  async expectNetIncomeMarkedAsLoss(isLoss: boolean): Promise<void> {
+    const negative = /\bnegative\b/;
+    if (isLoss) await expect(this.elements.netIncome).toHaveClass(negative);
+    else await expect(this.elements.netIncome).not.toHaveClass(negative);
+  }
+
+  /** Wiersz historii: Data | Typ | Kategoria | Opis | Kwota (+/-) | Saldo po operacji. */
+  async expectTransactionInHistory(entry: HistoryEntry): Promise<void> {
+    const row = this.elements.transactionRows.filter({ hasText: entry.description });
+    const sign = entry.type === "income" ? "+" : "-";
+
+    await expect(row).toHaveCount(1);
+    await expect(row.getByRole("cell")).toHaveText([
+      /\d{1,2}\.\d{1,2}\.\d{4}/,
+      new RegExp(`^\\s*${entry.type}\\s*$`, "i"),
+      entry.category,
+      entry.description,
+      `${sign}${formatRol(entry.amount)}`,
+      formatRol(entry.balanceAfter),
+    ]);
+  }
+
+  async expectTransactionCountInHistory(count: number): Promise<void> {
+    await expect(this.elements.transactionRows).toHaveCount(count);
+  }
+
+  async expectHistoryMessage(message: string): Promise<void> {
+    await expect(this.elements.transactionsContainer).toHaveText(message);
+    await expect(this.elements.transactionRows).toHaveCount(0);
+  }
+}
