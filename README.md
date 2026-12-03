@@ -61,11 +61,12 @@ Nie trzeba niczego uruchamiać, żeby je zobaczyć.
 | 1   | UI E2E              | `tests/ui/registration.test.ts`               | Rejestracja, logowanie i profil nowego użytkownika                                  |
 | 2   | UI E2E              | `tests/ui/login.test.ts`                      | Błędne hasło (komunikat, brak sesji) oraz wylogowanie                               |
 | 3   | UI E2E + API        | `tests/ui/financial.test.ts`                  | Dodanie przychodu w formularzu: saldo, podsumowanie, historia i zapis w API         |
-| 4   | API                 | `tests/api/auth.test.ts`                      | Rejestracja i logowanie, błąd 401 (złe hasło, brak tokenu), błąd 409 (zajęty email) |
-| 5   | API                 | `tests/api/financial.test.ts`                 | Zasady salda: przychód, wydatek, statystyki, brak debetu, wymagana karta            |
-| 6   | API                 | `tests/api/fields.test.ts`                    | Dodanie, edycja i usunięcie pola uprawnego oraz walidacja danych (znany błąd)       |
-| 7   | Frontend na mockach | `tests/ui-mocked/financial-dashboard.test.ts` | Polski format kwot, paginacja, strata, błąd API, pusta historia                     |
-| 8   | API (izolowany)     | `tests/isolated/account-deletion.test.ts`     | Dane usuniętego konta nie trafiają do nowego użytkownika (znany błąd)               |
+| 4   | UI E2E              | `tests/ui/navigation.test.ts`                 | Przejścia między stroną główną, logowaniem i rejestracją przez linki                |
+| 5   | API                 | `tests/api/auth.test.ts`                      | Rejestracja i logowanie, błąd 401 (złe hasło, brak tokenu), błąd 409 (zajęty email) |
+| 6   | API                 | `tests/api/financial.test.ts`                 | Zasady salda: przychód, wydatek, statystyki, brak debetu, wymagana karta            |
+| 7   | API                 | `tests/api/fields.test.ts`                    | Dodanie, edycja i usunięcie pola uprawnego oraz walidacja danych (znany błąd)       |
+| 8   | Frontend na mockach | `tests/ui-mocked/financial-dashboard.test.ts` | Polski format kwot, paginacja, strata, błąd API, pusta historia                     |
+| 9   | API (izolowany)     | `tests/isolated/account-deletion.test.ts`     | Dane usuniętego konta nie trafiają do nowego użytkownika (znany błąd)               |
 
 Testy UI działają w dwóch przeglądarkach: Chromium (silnik Chrome i Edge) i WebKit
 (silnik Safari).
@@ -112,7 +113,7 @@ data/
 pages/
   base.page.ts        klasa bazowa: ścieżka, navigateTo(), expectToBeOpened()
   components/         HeaderComponent, NotificationComponent, TransactionFormComponent
-  *.page.ts           LoginPage, RegisterPage, ProfilePage, FinancialPage
+  *.page.ts           HomePage, LoginPage, RegisterPage, ProfilePage, FinancialPage
 utils/
   lib/base-tests.ts   łączy fixture'y; jedyny import w testach
   lib/fixtures/       fixture'y: options, api, test-data, mocks, page-objects
@@ -126,16 +127,33 @@ tests/
 
 ### Najważniejsze decyzje
 
-**Page Object Model z komponentami.** Lokatory są podzielone na grupy `elements` i `buttons`.
+**Page Object Model z komponentami.** Lokatory są podzielone na grupy `elements`, `buttons`
+i `links`.
 Metody opisują działanie użytkownika, np. `addTransaction` albo `login`, a nie pojedyncze
 kliknięcia. Asercje dotyczące strony są w metodach `expect*()`. Dzięki temu test czyta się
 jak scenariusz. Elementy wspólne dla wielu stron (nawigacja, powiadomienia, formularz
 transakcji) są osobnymi komponentami.
 
-**Lokatory.** Najpierw używam `data-testid` (strony logowania, rejestracji i profilu).
-Jeśli go nie ma, używam ról ARIA, np. `getByRole("alert")`. Na końcu używam atrybutu `id`.
-Strona finansów nie ma `data-testid` ani etykiet pól, dlatego tam używam `id`.
-W kodzie jest komentarz, który to wyjaśnia.
+**Lokatory.** Pierwszym wyborem jest `data-testid`. To jawna umowa z programistami:
+atrybut istnieje tylko dla testów, więc nie zmienia się razem z wyglądem ani tekstami
+na stronie. Gdy elementu nie da się znaleźć po `data-testid`, wybieram kolejny lokator
+z tabeli.
+
+| Kolejność | Lokator              | Kiedy                                             | Przykład w projekcie                      |
+| --------- | -------------------- | ------------------------------------------------- | ----------------------------------------- |
+| 1         | `getByTestId`        | element ma `data-testid`                          | logowanie, rejestracja, profil, nagłówek  |
+| 2         | `getByRole` + `name` | brak `data-testid`, element ma rolę i nazwę       | powiadomienia, przycisk „Add Transaction” |
+| 3         | `getByText`          | brak roli, ale jest widoczny tekst                | kafelek typu transakcji „Income”          |
+| 4         | `id` (CSS)           | ostateczność: brak `data-testid`, roli i etykiety | pola formularza transakcji, kafelki salda |
+
+Gdy `data-testid` się powtarza, zawężam lokator do kontenera. Przykład: `logout-btn`
+jest w nagłówku i na karcie profilu, więc szukam go tylko w nagłówku. Nie używam XPath,
+klas CSS od wyglądu ani `nth()`. Każde użycie `id` ma w kodzie komentarz z wyjaśnieniem.
+
+**Bezpośrednie otwieranie stron.** Testy otwierają testowaną stronę przez `page.goto`,
+a nie przez klikanie w menu. Test logowania sprawdza logowanie. Jeśli zepsuje się link
+w menu, obleje tylko test nawigacji, a nie wszystkie testy naraz. Linki między stronami
+sprawdza osobny test `tests/ui/navigation.test.ts`.
 
 **Dwa rodzaje metod w klientach API.** Metody podstawowe, np. `register()`, zwracają
 surową odpowiedź. Testy API sprawdzają w niej status i komunikat błędu. Metody pomocnicze,

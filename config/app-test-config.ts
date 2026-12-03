@@ -1,4 +1,3 @@
-import path from "node:path";
 import { readEnv } from "./env";
 
 /**
@@ -23,7 +22,7 @@ const ENVIRONMENTS = {
   remote: { baseURL: "", startLocalApp: false },
 } as const satisfies Record<string, EnvironmentDefinition>;
 
-export type EnvironmentName = keyof typeof ENVIRONMENTS;
+type EnvironmentName = keyof typeof ENVIRONMENTS;
 
 const API_PATH = "/api/v1";
 
@@ -65,8 +64,6 @@ export const AppTestConfig = Object.freeze({
   apiBaseURL: `${baseURL}${API_PATH}`,
   startLocalApp: ENVIRONMENTS[name].startLocalApp,
   isCI: !!readEnv("CI"),
-  /** Directory with the local copy of the application (npm run app:install). */
-  appDir: path.resolve(__dirname, "../.rolnopol"),
 });
 
 export type AppTestConfig = typeof AppTestConfig;

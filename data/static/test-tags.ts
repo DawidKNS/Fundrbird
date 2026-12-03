@@ -17,6 +17,6 @@ export const TAGS = {
   KNOWN_BUG: "@known-bug",
 } as const;
 
-export type TestTag = (typeof TAGS)[keyof typeof TAGS];
+type TestTag = (typeof TAGS)[keyof typeof TAGS];
 
 export const tagSet = (...tags: TestTag[]): TestTag[] => tags;

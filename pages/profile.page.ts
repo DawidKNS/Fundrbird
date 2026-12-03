@@ -7,7 +7,11 @@ interface Elements {
   email: Locator;
 }
 
-/** ProfilePage – /profile.html, the landing page after login. */
+/**
+ * ProfilePage – /profile.html, the landing page after login.
+ * Profile values are plain <div>s without a role or label, so data-testid
+ * is the right locator here (an explicit contract with the developers).
+ */
 export class ProfilePage extends BasePage {
   readonly path = "/profile.html";
   readonly elements: Elements;

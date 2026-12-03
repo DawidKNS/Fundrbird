@@ -1,6 +1,6 @@
 import { test, expect } from "@lib/base-tests";
 import { TAGS, tagSet } from "@dataStatic/test-tags";
-import { AuthMessage } from "@dataMessage/login-page";
+import { AuthMessage } from "@dataMessage/auth-messages";
 import { createUser } from "@dataFactory/user-factory";
 import { expectFailure, expectSuccess } from "@utils/helpers/api-assertions.helper";
 import type { AuthData, UserProfile } from "@api/models/user.model";

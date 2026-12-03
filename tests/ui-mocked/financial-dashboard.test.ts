@@ -1,6 +1,6 @@
 import { test, expect } from "@lib/base-tests";
 import { TAGS, tagSet } from "@dataStatic/test-tags";
-import { FinancialMessage } from "@dataMessage/financial-page";
+import { FinancialMessage } from "@dataMessage/financial-messages";
 import { buildAccount, buildStatistics, buildTransaction } from "@dataMock/financial-mock-data";
 import { FINANCIAL_ENDPOINTS } from "@utils/mocks/financial-api.mock";
 
@@ -48,12 +48,13 @@ test.describe("Financial dashboard – frontend on a mocked API", () => {
         totalExpenses: 7654.33,
         transactionCount: 2,
       });
-      await financialPage.expectNetIncomeMarkedAsLoss(false);
+      await financialPage.expectNetIncomeNotMarkedAsLoss();
       await financialPage.expectTransactionInHistory(income);
       await financialPage.expectTransactionInHistory(expense);
 
-      const [request] = financialApiMock.requestsTo(FINANCIAL_ENDPOINTS.transactions);
-      const params = new URL(request.url()).searchParams;
+      const requests = financialApiMock.requestsTo(FINANCIAL_ENDPOINTS.transactions);
+      expect(requests).toHaveLength(1);
+      const params = new URL(requests[0].url()).searchParams;
       expect(params.get("limit")).toBe("20");
       expect(params.get("offset")).toBe("0");
     },
@@ -70,7 +71,7 @@ test.describe("Financial dashboard – frontend on a mocked API", () => {
       await financialPage.navigateTo();
 
       await expect(financialPage.elements.netIncome).toHaveText("-200,00");
-      await financialPage.expectNetIncomeMarkedAsLoss(true);
+      await financialPage.expectNetIncomeMarkedAsLoss();
     },
   );
 

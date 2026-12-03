@@ -38,20 +38,6 @@ export class FinancialApi {
   }
 
   /**
-   * Gets a page of transaction history (GET /financial/transactions).
-   *
-   * @param token Session token of the account owner.
-   * @param params Pagination: number of results and offset.
-   * @returns Raw response.
-   */
-  getTransactions(
-    token: string,
-    params: { limit?: number; offset?: number } = {},
-  ): Promise<APIResponse> {
-    return this.client.get("financial/transactions", { token, params });
-  }
-
-  /**
    * Adds a transaction (POST /financial/transactions). Does not check the result.
    *
    * @param token Session token of the account owner.

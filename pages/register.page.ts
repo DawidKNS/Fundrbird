@@ -12,11 +12,16 @@ interface Buttons {
   createAccountButton: Locator;
 }
 
-/** RegisterPage – /register.html. */
+interface Links {
+  login: Locator;
+}
+
+/** RegisterPage – /register.html. Locators by data-testid. */
 export class RegisterPage extends BasePage {
   readonly path = "/register.html";
   readonly elements: Elements;
   readonly buttons: Buttons;
+  readonly links: Links;
 
   constructor(page: Page) {
     super(page);
@@ -27,6 +32,9 @@ export class RegisterPage extends BasePage {
     };
     this.buttons = {
       createAccountButton: page.getByTestId("register-submit-btn"),
+    };
+    this.links = {
+      login: page.getByTestId("login-link"),
     };
   }
 
@@ -41,6 +49,13 @@ export class RegisterPage extends BasePage {
       await this.elements.displayNameInput.fill(user.displayedName);
       await this.elements.passwordInput.fill(user.password);
       await this.buttons.createAccountButton.click();
+    });
+  }
+
+  /** Opens the login page with the "Login here" link. */
+  async goToLogin(): Promise<void> {
+    await test.step("Go to login from the registration page", async () => {
+      await this.links.login.click();
     });
   }
 }

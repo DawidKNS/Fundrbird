@@ -1,6 +1,6 @@
 import { test, expect } from "@lib/base-tests";
 import { TAGS, tagSet } from "@dataStatic/test-tags";
-import { AuthMessage } from "@dataMessage/login-page";
+import { AuthMessage } from "@dataMessage/auth-messages";
 
 test.describe("Login and session", () => {
   test(

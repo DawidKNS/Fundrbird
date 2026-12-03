@@ -1,6 +1,6 @@
 import { test, expect } from "@lib/base-tests";
 import { TAGS, tagSet } from "@dataStatic/test-tags";
-import { FinancialMessage } from "@dataMessage/financial-page";
+import { FinancialMessage } from "@dataMessage/financial-messages";
 import { createExpense, createIncome } from "@dataFactory/transaction-factory";
 import { expectFailure } from "@utils/helpers/api-assertions.helper";
 

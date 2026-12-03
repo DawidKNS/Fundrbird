@@ -1,6 +1,6 @@
 /**
  * Financial module messages – API and the /financial.html page.
- * Import: import { FinancialMessage } from "@dataMessage/financial-page";
+ * Import: import { FinancialMessage } from "@dataMessage/financial-messages";
  */
 export const FinancialMessage = {
   transactionAdded: "Transaction added successfully",

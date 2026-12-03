@@ -1,6 +1,6 @@
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 
-type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
 
 /** Options of a single request. */
 export interface RequestOptions {
@@ -73,18 +73,6 @@ export class ApiClient {
    */
   put(path: string, data?: unknown, opts: RequestOptions = {}): Promise<APIResponse> {
     return this.send("PUT", path, { ...opts, data });
-  }
-
-  /**
-   * Sends a PATCH request with a JSON body.
-   *
-   * @param path Path relative to baseURL.
-   * @param data Request body (serialized to JSON).
-   * @param opts Token, headers and query parameters.
-   * @returns Raw response.
-   */
-  patch(path: string, data?: unknown, opts: RequestOptions = {}): Promise<APIResponse> {
-    return this.send("PATCH", path, { ...opts, data });
   }
 
   private send(method: HttpMethod, path: string, opts: SendOptions): Promise<APIResponse> {

@@ -11,9 +11,14 @@ interface Buttons {
   loginButton: Locator;
 }
 
+interface Links {
+  register: Locator;
+  home: Locator;
+}
+
 /**
  * LoginPage – /login.html.
- *  - locators grouped in elements / buttons (data-testid from the app),
+ *  - locators by data-testid (an explicit contract with the developers),
  *  - methods describe user intent, not single clicks,
  *  - page assertions as expect*() methods.
  */
@@ -21,6 +26,7 @@ export class LoginPage extends BasePage {
   readonly path = "/login.html";
   readonly elements: Elements;
   readonly buttons: Buttons;
+  readonly links: Links;
 
   constructor(page: Page) {
     super(page);
@@ -30,6 +36,10 @@ export class LoginPage extends BasePage {
     };
     this.buttons = {
       loginButton: page.getByTestId("login-submit-btn"),
+    };
+    this.links = {
+      register: page.getByTestId("register-link"),
+      home: page.getByTestId("home-link"),
     };
   }
 
@@ -43,6 +53,20 @@ export class LoginPage extends BasePage {
       await this.elements.emailInput.fill(email);
       await this.elements.passwordInput.fill(password);
       await this.buttons.loginButton.click();
+    });
+  }
+
+  /** Opens the registration page with the "Register here" link. */
+  async goToRegistration(): Promise<void> {
+    await test.step("Go to registration from the login page", async () => {
+      await this.links.register.click();
+    });
+  }
+
+  /** Returns to the home page with the "Back to Home" link. */
+  async goToHome(): Promise<void> {
+    await test.step("Go back to the home page", async () => {
+      await this.links.home.click();
     });
   }
 }

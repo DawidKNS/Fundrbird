@@ -15,12 +15,18 @@ interface Buttons {
   submit: Locator;
 }
 
+const TYPE_LABELS: Record<NewTransaction["type"], string> = {
+  income: "Income",
+  expense: "Expense",
+};
+
 /**
  * "Add New Transaction" form on the financial page.
  *
- * The page has no data-testid and no associated labels (label[for]) for these fields,
- * so locators rely on stable element ids (owned by developers, independent of styling
- * and copy) and on roles wherever possible.
+ * Buttons are located by role + accessible name. The input fields have no data-testid
+ * and their labels are not associated with them (no label[for]), so getByLabel cannot
+ * work – the fields are located by their stable ids (owned by developers, independent
+ * of styling and copy), scoped to the form.
  */
 export class TransactionFormComponent {
   readonly elements: Elements;
@@ -38,7 +44,7 @@ export class TransactionFormComponent {
     };
     this.buttons = {
       toggleSection: page.getByRole("button", { name: /Add New Transaction/ }),
-      submit: this.form.locator("#submit-transaction"),
+      submit: this.form.getByRole("button", { name: "Add Transaction" }),
     };
   }
 
@@ -68,7 +74,7 @@ export class TransactionFormComponent {
   }
 
   private async selectType(type: NewTransaction["type"]): Promise<void> {
-    // The type is chosen with a tile (div[data-type]), not a native form field.
-    await this.form.locator(`.type-option[data-type="${type}"]`).click();
+    // The type is chosen with a tile (a plain div, no role) – located by its visible title.
+    await this.form.getByText(TYPE_LABELS[type], { exact: true }).click();
   }
 }

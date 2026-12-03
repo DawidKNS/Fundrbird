@@ -21,6 +21,8 @@ export interface FinancialSummary {
   transactionCount: number;
 }
 
+const NEGATIVE_CLASS = /\bnegative\b/;
+
 type HistoryEntry = Pick<
   Transaction,
   "type" | "category" | "description" | "amount" | "balanceAfter"
@@ -66,15 +68,14 @@ export class FinancialPage extends BasePage {
     );
   }
 
-  /**
-   * Asserts whether the net result is marked as a loss (CSS class `negative`).
-   *
-   * @param isLoss `true` – loss marker expected, `false` – no marker expected.
-   */
-  async expectNetIncomeMarkedAsLoss(isLoss: boolean): Promise<void> {
-    const negative = /\bnegative\b/;
-    if (isLoss) await expect(this.elements.netIncome).toHaveClass(negative);
-    else await expect(this.elements.netIncome).not.toHaveClass(negative);
+  /** Asserts that the net result is marked as a loss (CSS class `negative`). */
+  async expectNetIncomeMarkedAsLoss(): Promise<void> {
+    await expect(this.elements.netIncome).toHaveClass(NEGATIVE_CLASS);
+  }
+
+  /** Asserts that the net result is not marked as a loss. */
+  async expectNetIncomeNotMarkedAsLoss(): Promise<void> {
+    await expect(this.elements.netIncome).not.toHaveClass(NEGATIVE_CLASS);
   }
 
   /**
